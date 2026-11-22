@@ -84,11 +84,15 @@ namespace XUtil
 		template<typename T>
 		static int GetIndexOf(T ptr)
 		{
-			return (Instance()->**((decltype(&ForceVtableReference)*)(&ptr)))();
+			// Dispatched out-of-line with optimizations disabled (see DispatchIndex in xutil.cpp)
+			// so /GL+LTCG cannot fold the call based on the static PMF type,
+			// which would break assert_vtable_index in Release ("(N != N)" with equal values).
+			return Instance()->DispatchIndex(*(void **)&ptr);
 		}
 
 	private:
 		virtual int ForceVtableReference();
+		__declspec(noinline) int DispatchIndex(void *pmf);
 	};
 
 	void SetThreadName(uint32_t ThreadID, const char *ThreadName);

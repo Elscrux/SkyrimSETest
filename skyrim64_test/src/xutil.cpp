@@ -74,6 +74,19 @@ namespace XUtil
 		return 0;
 	}
 
+	// Compiled with optimizations off so /GL+LTCG cannot see the reinterpret
+	// of the caller's pointer-to-member-function as a VtableIndexer member pointer.
+	// If the optimizer could see it, it would fold the dispatch based
+	// on the static type (ForceVtableReference, returns 0) and break
+	// assert_vtable_index in Release with an impossible "(N != N)" failure.
+#pragma optimize("", off)
+	int VtableIndexer::DispatchIndex(void *pmf)
+	{
+		auto fn = *(int (VtableIndexer::**)())&pmf;
+		return (this->*fn)();
+	}
+#pragma optimize("", on)
+
 	void SetThreadName(uint32_t ThreadID, const char *ThreadName)
 	{
 		if (ThreadID == GetCurrentThreadId())
