@@ -82,7 +82,7 @@ bool OpenPluginSaveDialog(HWND ParentWindow, const char *BasePath, bool IsESM, c
 	}
 
 	return ((bool(__fastcall *)(HWND, const char *, const char *, const char *, const char *, void *, bool, bool, char *, uint32_t, const char *, void *))
-		OFFSET(0x14824B0, 1530))(ParentWindow, BasePath, filter, title, extension, nullptr, false, true, Buffer, BufferSize, Directory, nullptr);
+		OFFSET(0x14824B0, 1530))(ParentWindow, BasePath, filter, title, extension, nullptr, false, true, Buffer, BufferSize, Directory, nullptr);// GetSaveFileName wrapper
 }
 
 bool IsBSAVersionCurrent(class BSFile *File)
@@ -178,7 +178,7 @@ bool WriteLipData(void *Thisptr, const char *Path, int Unkown1, bool Unknown2, b
 
 int IsWavDataPresent(const char *Path, __int64 a2, __int64 a3, __int64 a4)
 {
-	return ((int(__fastcall *)(const char *, __int64, __int64, __int64))OFFSET(0x264D120, 1530))("Sound\\Voice\\Temp.wav", a2, a3, a4);
+	return ((int(__fastcall *)(const char *, __int64, __int64, __int64))OFFSET(0x264D120, 1530))("Sound\\Voice\\Temp.wav", a2, a3, a4);// BSResource location lookup
 }
 
 std::vector<std::string> g_CCEslNames;
@@ -303,12 +303,12 @@ void UpdateLoadProgressBar()
 	static float lastPercent = 0.0f;
 
 	// Only update every quarter percent, rather than every single form load
-	float newPercent = ((float)*(uint32_t *)OFFSET(0x3BBDA8C, 1530) / (float)*(uint32_t *)OFFSET(0x3BBDA88, 1530)) * 100.0f;
+	float newPercent = ((float)*(uint32_t *)OFFSET(0x3BBDA8C, 1530) / (float)*(uint32_t *)OFFSET(0x3BBDA88, 1530)) * 100.0f;// Forms loaded / total forms
 
 	if (abs(lastPercent - newPercent) <= 0.25f)
 		return;
 
-	((void(__fastcall *)())OFFSET(0x13A4640, 1530))();
+	((void(__fastcall *)())OFFSET(0x13A4640, 1530))();// UpdateLoadProgressBar original
 	lastPercent = newPercent;
 
 	// Load progress reached 100%
@@ -353,7 +353,7 @@ void hk_sub_141047AB2(__int64 FileHandle, __int64 *Value)
 	// The pointer is converted to a form id, but the top 32 bits are never cleared correctly (ui32/ui64 union)
 	*Value &= 0x00000000FFFFFFFF;
 
-	((void(__fastcall *)(__int64, __int64 *))OFFSET(0x15C88D0, 1530))(FileHandle, Value);
+	((void(__fastcall *)(__int64, __int64 *))OFFSET(0x15C88D0, 1530))(FileHandle, Value);// Original form id conversion
 }
 
 void hk_call_14158589F(__int64 Buffer, __int64 *Value)
@@ -361,14 +361,14 @@ void hk_call_14158589F(__int64 Buffer, __int64 *Value)
 	// The Value pointer can't be modified since it's used immediately after. Garbage data is still written to the plugin.
 	__int64 newValue = *Value & 0x00000000FFFFFFFF;
 
-	((void(__fastcall *)(__int64, __int64 *))OFFSET(0x158D2F0, 1530))(Buffer, &newValue);
+	((void(__fastcall *)(__int64, __int64 *))OFFSET(0x158D2F0, 1530))(Buffer, &newValue);// Original write
 }
 
 bool InitItemPerkRankDataVisitor(PerkRankEntry *Entry, uint32_t *FormId, __int64 UnknownArray)
 {
-	auto sub_1416B8A20 = (__int64(*)(__int64, __int64))OFFSET(0x16B8A20, 1530);
-	auto sub_1416C05D0 = (__int64(*)(uint32_t *, __int64))OFFSET(0x16C05D0, 1530);
-	auto sub_14168E790 = (__int64(*)(void *, uint32_t *))OFFSET(0x168E790, 1530);
+	auto sub_1416B8A20 = (__int64(*)(__int64, __int64))OFFSET(0x16B8A20, 1530);// Get form by index (0xFFFFFFFF = last)
+	auto sub_1416C05D0 = (__int64(*)(uint32_t *, __int64))OFFSET(0x16C05D0, 1530);// Resolve form id to form
+	auto sub_14168E790 = (__int64(*)(void *, uint32_t *))OFFSET(0x168E790, 1530);// Create form reference
 
 	AssertMsg(Entry->Rank == 0, "NPC perk loading code is still broken somewhere, rank shouldn't be set");
 
@@ -406,25 +406,25 @@ void PerkRankData__LoadFrom(__int64 ArrayHandle, PerkRankEntry *&Entry)
 	Entry->FormIdOrPointer &= 0x00000000FFFFFFFF;
 
 	if (Entry->FormId != 0)
-		((void(__fastcall *)(__int64, PerkRankEntry *&))OFFSET(0x168EAE0, 1530))(ArrayHandle, Entry);
+		((void(__fastcall *)(__int64, PerkRankEntry *&))OFFSET(0x168EAE0, 1530))(ArrayHandle, Entry);// Insert entry
 	else
 		LogWindow::LogWarning(13, "Null perk found while loading a PerkRankArray. Entry will be discarded.");
 }
 
 void FaceGenOverflowWarning(__int64 Texture)
 {
-	const char *texName = ((const char *(__fastcall *)(__int64))OFFSET(0x14BE2E0, 1530))(*(__int64 *)Texture);
+	const char *texName = ((const char *(__fastcall *)(__int64))OFFSET(0x14BE2E0, 1530))(*(__int64 *)Texture);// Get texture name
 
 	LogWindow::LogWarning(23, "Exceeded limit of 16 tint masks. Skipping texture: %s", texName);
 }
 
 void ExportFaceGenForSelectedNPCs(__int64 a1, __int64 a2)
 {
-	auto sub_1418F5210 = (bool(*)())OFFSET(0x18F5210, 1530);
-	auto sub_1418F5320 = (void(*)())OFFSET(0x18F5320, 1530);
-	auto sub_1413BAAC0 = (__int64(*)(HWND, __int64))OFFSET(0x13BAAC0, 1530);
-	auto sub_1418F5260 = (bool(*)(__int64, __int64))OFFSET(0x18F5260, 1530);
-	auto sub_141617680 = (void(*)(__int64))OFFSET(0x1617680, 1530);
+	auto sub_1418F5210 = (bool(*)())OFFSET(0x18F5210, 1530);// Show confirmation dialog
+	auto sub_1418F5320 = (void(*)())OFFSET(0x18F5320, 1530);// Finish export
+	auto sub_1413BAAC0 = (__int64(*)(HWND, __int64))OFFSET(0x13BAAC0, 1530);// Get list item data
+	auto sub_1418F5260 = (bool(*)(__int64, __int64))OFFSET(0x18F5260, 1530);// Export single NPC
+	auto sub_141617680 = (void(*)(__int64))OFFSET(0x1617680, 1530);// Reload loose file paths
 
 	// Display confirmation message box first
 	if (!sub_1418F5210())
@@ -450,7 +450,7 @@ void ExportFaceGenForSelectedNPCs(__int64 a1, __int64 a2)
 
 	// Reload loose file paths manually since it's patched out
 	LogWindow::Log("Exported FaceGen for %d NPCs. Reloading loose file paths...", itemCount);
-	sub_141617680(*(__int64 *)OFFSET(0x3AFB930, 1530));
+	sub_141617680(*(__int64 *)OFFSET(0x3AFB930, 1530));// Loose file path manager singleton
 
 	sub_1418F5320();
 }
@@ -462,7 +462,7 @@ void hk_call_141C68FA6(TESForm_CK *DialogForm, __int64 Unused)
 	for (uint32_t i = 0; i < waterRoot->m_WaterObjects.QSize(); i++)
 	{
 		if (DialogForm->GetFormID() == waterRoot->m_WaterObjects[i]->m_BaseWaterForm->GetFormID())
-			((void(__fastcall *)(TESForm_CK *, class BSShaderMaterial *))OFFSET(0x1C62AA0, 1530))(DialogForm, waterRoot->m_WaterObjects[i]->m_TriShape->QShaderProperty()->pMaterial);
+			((void(__fastcall *)(TESForm_CK *, class BSShaderMaterial *))OFFSET(0x1C62AA0, 1530))(DialogForm, waterRoot->m_WaterObjects[i]->m_TriShape->QShaderProperty()->pMaterial);// Update water material
 	}
 }
 
@@ -471,18 +471,18 @@ void *hk_call_141C26F3A(void *a1)
 	if (!a1)
 		return nullptr;
 
-	return ((void *(__fastcall *)(void *))OFFSET(0x1BA5C60, 1530))(a1);
+	return ((void *(__fastcall *)(void *))OFFSET(0x1BA5C60, 1530))(a1);// Original function (null deref on worldspace duplicate)
 }
 
 void hk_sub_141032ED7(__int64 a1, __int64 a2, __int64 a3)
 {
 	// Draw objects in the render window normally
-	((void(__fastcall *)(__int64, __int64, __int64))OFFSET(0x2DAAC80, 1530))(a1, a2, a3);
+	((void(__fastcall *)(__int64, __int64, __int64))OFFSET(0x2DAAC80, 1530))(a1, a2, a3);// Original draw
 
 	// Then do post-process SAO (Fog) ("Draw WorldRoot")
-	auto& byte_144F05728 = *(bool *)OFFSET(0x4F05728, 1530);
-	auto& qword_145A11B28 = *(uintptr_t *)OFFSET(0x5A11B28, 1530);
-	auto& qword_145A11B38 = *(uintptr_t *)OFFSET(0x5A11B38, 1530);
+	auto& byte_144F05728 = *(bool *)OFFSET(0x4F05728, 1530);// bFogEnabled
+	auto& qword_145A11B28 = *(uintptr_t *)OFFSET(0x5A11B28, 1530);// Fake BSFadeNode
+	auto& qword_145A11B38 = *(uintptr_t *)OFFSET(0x5A11B38, 1530);// Fake SceneGraph
 
 	if (byte_144F05728)
 	{
@@ -492,7 +492,7 @@ void hk_sub_141032ED7(__int64 a1, __int64 a2, __int64 a3)
 		if (!qword_145A11B38)
 			qword_145A11B38 = (uintptr_t)MemoryManager::Allocate(nullptr, 4096, 8, true);// Fake SceneGraph
 
-		((void(__fastcall *)())OFFSET(0x2E2EEB0, 1530))();
+		((void(__fastcall *)())OFFSET(0x2E2EEB0, 1530))();// Draw WorldRoot (SAO post-process)
 	}
 }
 
@@ -516,7 +516,7 @@ void *hk_call_1417E42BF(void *a1)
 HRESULT DirectX__LoadFromDDSFile(__int64 a1, __int64 a2, __int64 a3, __int64 a4, unsigned int a5, int a6)
 {
 	// Modified DirectX::LoadFromDDSFile from DDSTextureLoader (DirectXTex)
-	HRESULT hr = ((HRESULT(__fastcall *)(__int64, __int64, __int64, __int64, unsigned int, int))OFFSET(0x2D266E0, 1530))(a1, a2, a3, a4, a5, a6);
+	HRESULT hr = ((HRESULT(__fastcall *)(__int64, __int64, __int64, __int64, unsigned int, int))OFFSET(0x2D266E0, 1530))(a1, a2, a3, a4, a5, a6);// Original DirectX::LoadFromDDSFile
 
 	if (FAILED(hr))
 	{
@@ -548,10 +548,10 @@ void hk_call_141C410A1(__int64 a1, BSShaderProperty *Property)
 		newShaderMaterial->CopyMembers(oldShaderMaterial);
 		newShaderMaterial->kBaseColor.a = 0.5f;
 
-		((void(__fastcall *)(BSShaderProperty *, BSEffectShaderMaterial *, bool))OFFSET(0x2D511E0, 1530))(Property, newShaderMaterial, false);
+		((void(__fastcall *)(BSShaderProperty *, BSEffectShaderMaterial *, bool))OFFSET(0x2D511E0, 1530))(Property, newShaderMaterial, false);// Set material
 	}
 
-	((void(__fastcall *)(__int64, BSShaderProperty *))OFFSET(0x12A4D20, 1530))(a1 + 0x128, Property);
+	((void(__fastcall *)(__int64, BSShaderProperty *))OFFSET(0x12A4D20, 1530))(a1 + 0x128, Property);// Set property on geometry
 }
 
 void TESObjectWEAP__Data__ConvertCriticalData(__int64 DiskCRDT, __int64 SourceCRDT)
@@ -571,10 +571,10 @@ void TESObjectWEAP__Data__ConvertCriticalData(__int64 DiskCRDT, __int64 SourceCR
 
 void TESObjectWEAP__Data__LoadCriticalData(__int64 TESFile, __int64 SourceCRDT)
 {
-	((bool(__fastcall *)(__int64, __int64))OFFSET(0x1B07AA0, 1530))(TESFile, SourceCRDT);
+	((bool(__fastcall *)(__int64, __int64))OFFSET(0x1B07AA0, 1530))(TESFile, SourceCRDT);// Original CRDT load
 
 	// Apply struct fixup after reading SkyrimLE data
-	uint32_t chunkVersion = ((uint32_t(__fastcall *)(__int64))OFFSET(0x1222200, 1530))(TESFile);
+	uint32_t chunkVersion = ((uint32_t(__fastcall *)(__int64))OFFSET(0x1222200, 1530))(TESFile);// Get form version
 
 	if (chunkVersion < 44)
 		*(uint32_t *)(SourceCRDT + 0x10) = *(uint32_t *)(SourceCRDT + 0xC);
@@ -582,7 +582,7 @@ void TESObjectWEAP__Data__LoadCriticalData(__int64 TESFile, __int64 SourceCRDT)
 
 const char *hk_call_1417F4A04(int ActorValueIndex)
 {
-	__int64 actorValue = ((__int64(__fastcall *)(int))OFFSET(0x14B8030, 1530))(ActorValueIndex);
+	__int64 actorValue = ((__int64(__fastcall *)(int))OFFSET(0x14B8030, 1530))(ActorValueIndex);// Get actor value by index
 
 	if (!actorValue)
 		return nullptr;
@@ -685,10 +685,10 @@ bool BSResource__LooseFileLocation__FileExists(const char *CanonicalFullPath, ui
 
 void hk_call_1412DD706(HWND WindowHandle, uint32_t *ControlId)
 {
-	__int64 previewControl = ((__int64(__fastcall *)(HWND, uint32_t *))OFFSET(0x1486C50, 1530))(WindowHandle, ControlId);
+	__int64 previewControl = ((__int64(__fastcall *)(HWND, uint32_t *))OFFSET(0x1486C50, 1530))(WindowHandle, ControlId);// Get preview control
 
 	if (previewControl)
-		((void(__fastcall *)(__int64))OFFSET(0x14AD7F0, 1530))(previewControl);
+		((void(__fastcall *)(__int64))OFFSET(0x14AD7F0, 1530))(previewControl);// Set render state to 2
 }
 
 std::vector<TESObjectREFR_CK *> CreateCellPersistentMapCopy(__int64 List)
@@ -703,19 +703,19 @@ std::vector<TESObjectREFR_CK *> CreateCellPersistentMapCopy(__int64 List)
 		uint32_t unk3;
 	} currIter, endIter;
 
-	((void(__fastcall *)(__int64, void *))OFFSET(0x12D4700, 1530))(List, &currIter);
-	((void(__fastcall *)(__int64, void *))OFFSET(0x12D4FD0, 1530))(List, &endIter);
+	((void(__fastcall *)(__int64, void *))OFFSET(0x12D4700, 1530))(List, &currIter);// Get begin iterator
+	((void(__fastcall *)(__int64, void *))OFFSET(0x12D4FD0, 1530))(List, &endIter);// Get end iterator
 
-	while (((bool(__fastcall *)(void *, void *))OFFSET(0x12D32B0, 1530))(&currIter, &endIter))
+	while (((bool(__fastcall *)(void *, void *))OFFSET(0x12D32B0, 1530))(&currIter, &endIter))// Compare iterators
 	{
 		// Increase refcount via BSHandleRefObject::IncRefCount
 		TESObjectREFR_CK *refr;
 
-		((__int64(__fastcall *)(TESObjectREFR_CK **, __int64))OFFSET(0x1348900, 1530))(&refr, currIter.unk1);
+		((__int64(__fastcall *)(TESObjectREFR_CK **, __int64))OFFSET(0x1348900, 1530))(&refr, currIter.unk1);// Resolve handle to pointer
 		temporaryCellRefList.push_back(refr);
 
 		// Move to next element
-		((void(__fastcall *)(void *))OFFSET(0x12D3AC0, 1530))(&currIter);
+		((void(__fastcall *)(void *))OFFSET(0x12D3AC0, 1530))(&currIter);// Increment iterator
 	}
 
 	return temporaryCellRefList;
@@ -733,7 +733,7 @@ int sub_141BBF220(__int64 a1, __int64 a2)
 			break;
 
 		// Automatically decrements ref count
-		status = ((int(__fastcall *)(__int64, TESObjectREFR_CK **))OFFSET(0x1BC88B0, 1530))(*(__int64 *)a2, &refr);
+		status = ((int(__fastcall *)(__int64, TESObjectREFR_CK **))OFFSET(0x1BC88B0, 1530))(*(__int64 *)a2, &refr);// InitItem
 	}
 
 	return status;
@@ -751,7 +751,7 @@ int sub_141BBF320(__int64 a1, __int64 a2)
 			break;
 
 		// Automatically decrements ref count
-		status = ((int(__fastcall *)(__int64, TESObjectREFR_CK **))OFFSET(0x1BC8B00, 1530))(*(__int64 *)a2, &refr);
+		status = ((int(__fastcall *)(__int64, TESObjectREFR_CK **))OFFSET(0x1BC8B00, 1530))(*(__int64 *)a2, &refr);// InitItem
 	}
 
 	return status;
@@ -760,7 +760,7 @@ int sub_141BBF320(__int64 a1, __int64 a2)
 void hk_call_141CF03C9(__int64 a1, bool Enable)
 {
 	// Modify the global setting itself then update UI to match
-	((void(__fastcall *)(__int64, bool))OFFSET(0x1390C30, 1530))(a1, Enable);
+	((void(__fastcall *)(__int64, bool))OFFSET(0x1390C30, 1530))(a1, Enable);// Set fog enabled
 
 	CheckMenuItem(GetMenu(MainWindow::GetWindow()), UI_EDITOR_TOGGLEFOG, Enable ? MF_CHECKED : MF_UNCHECKED);
 }
@@ -768,7 +768,7 @@ void hk_call_141CF03C9(__int64 a1, bool Enable)
 void hk_call_141CE8269(__int64 a1)
 {
 	if (*(__int64 *)(a1 + 0x58))
-		((void(__fastcall *)(__int64))OFFSET(0x1CEB510, 1530))(a1);
+		((void(__fastcall *)(__int64))OFFSET(0x1CEB510, 1530))(a1);// Sky::UpdateAurora
 }
 
 const char *hk_call_1416B849E(__int64 a1)
@@ -784,21 +784,21 @@ const char *hk_call_1416B849E(__int64 a1)
 void hk_call_14135CDD3(__int64 RenderWindowInstance, uint32_t *UntypedPointerHandle, bool Select)
 {
 	// The caller of this function already holds a reference to the pointer
-	__int64 parentRefr = ((__int64(__fastcall *)(__int64))OFFSET(0x1C0D8F0, 1530))(*(__int64 *)(RenderWindowInstance + 0xB8));
+	__int64 parentRefr = ((__int64(__fastcall *)(__int64))OFFSET(0x1C0D8F0, 1530))(*(__int64 *)(RenderWindowInstance + 0xB8));// Get parent refr
 
 	__int64 childRefr;
-	((void(__fastcall *)(__int64 *, uint32_t *))OFFSET(0x12E0DF0, 1530))(&childRefr, UntypedPointerHandle);
+	((void(__fastcall *)(__int64 *, uint32_t *))OFFSET(0x12E0DF0, 1530))(&childRefr, UntypedPointerHandle);// Resolve handle to pointer
 
 	if (childRefr)
 	{
 		// Only select child forms if they are in the same parent cell
 		if (*(__int64 *)(childRefr + 0x70) == *(__int64 *)(parentRefr + 0x70))
-			((void(__fastcall *)(__int64, uint32_t *, bool))OFFSET(0x13059D0, 1530))(RenderWindowInstance, UntypedPointerHandle, Select);
+			((void(__fastcall *)(__int64, uint32_t *, bool))OFFSET(0x13059D0, 1530))(RenderWindowInstance, UntypedPointerHandle, Select);// Select refr
 		else
 			LogWindow::Log("Not selecting child refr (%08X) because parent cells don't match (%p != %p)\n", *(uint32_t *)(childRefr + 0x14), *(__int64 *)(childRefr + 0x70), *(__int64 *)(parentRefr + 0x70));
 	}
 
-	((void(__fastcall *)(__int64 *))OFFSET(0x128BCF0, 1530))(&childRefr);
+	((void(__fastcall *)(__int64 *))OFFSET(0x128BCF0, 1530))(&childRefr);// Release pointer
 }
 
 int hk_call_1412D1541(__int64 ObjectListInsertData, TESForm_CK *Form)
@@ -812,7 +812,7 @@ int hk_call_1412D1541(__int64 ObjectListInsertData, TESForm_CK *Form)
 	if (!allowInsert)
 		return 1;
 
-	return ((int(__fastcall *)(__int64, TESForm_CK *))OFFSET(0x12D3BD0, 1530))(ObjectListInsertData, Form);
+	return ((int(__fastcall *)(__int64, TESForm_CK *))OFFSET(0x12D3BD0, 1530))(ObjectListInsertData, Form);// Original insert
 }
 
 void hk_call_14147FB57(HWND ListViewHandle, TESForm_CK *Form, bool UseImage, int ItemIndex)
@@ -823,7 +823,7 @@ void hk_call_14147FB57(HWND ListViewHandle, TESForm_CK *Form, bool UseImage, int
 	if (!allowInsert)
 		return;
 
-	((void(__fastcall *)(HWND, TESForm_CK *, bool, int))OFFSET(0x13BA4D0, 1530))(ListViewHandle, Form, UseImage, ItemIndex);
+	((void(__fastcall *)(HWND, TESForm_CK *, bool, int))OFFSET(0x13BA4D0, 1530))(ListViewHandle, Form, UseImage, ItemIndex);// Original insert
 }
 
 int hk_call_1413E0F3E(HWND **ListViewHandle, TESForm_CK **Form, __int64 a3)
@@ -834,7 +834,7 @@ int hk_call_1413E0F3E(HWND **ListViewHandle, TESForm_CK **Form, __int64 a3)
 	if (!allowInsert)
 		return 1;
 
-	return ((int(__fastcall *)(HWND *, TESForm_CK **))OFFSET(0x13E1600, 1530))(*ListViewHandle, Form);
+	return ((int(__fastcall *)(HWND *, TESForm_CK **))OFFSET(0x13E1600, 1530))(*ListViewHandle, Form);// Original insert
 }
 
 float hk_call_14202E0E8(float Delta)
@@ -849,7 +849,7 @@ void BSUtilities__SetLocalAppDataPath(const char *Path)
 
 	AssertMsg(SUCCEEDED(hr), "Failed to get user AppData path for plugins.txt");
 
-	sprintf_s((char *)OFFSET(0x54CD060, 1530), MAX_PATH, "%s\\%s\\", appDataPath, "Skyrim Special Edition");
+	sprintf_s((char *)OFFSET(0x54CD060, 1530), MAX_PATH, "%s\\%s\\", appDataPath, "Skyrim Special Edition");// plugins.txt path buffer
 }
 
 void hk_call_14130F9E8(uintptr_t a1, bool a2)
@@ -869,7 +869,7 @@ void hk_call_14267B359(__int64 SourceNode, __int64 DestNode, __int64 CloningProc
 	if (*(const char **)(SourceNode + 0x40) && !sourceNodeName && sourceNodeParent)
 		LogWindow::LogWarning(10, "Cloning a child node with collision and no name present. Parent is \"%s\".", *(const char **)(sourceNodeParent + 0x10));
 
-	((void(__fastcall *)(__int64, __int64, __int64))OFFSET(0x267B390, 1530))(SourceNode, DestNode, CloningProcess);
+	((void(__fastcall *)(__int64, __int64, __int64))OFFSET(0x267B390, 1530))(SourceNode, DestNode, CloningProcess);// Original clone
 }
 
 size_t hk_call_141A0808C(const char *String)
@@ -885,7 +885,7 @@ void TESClass__InitializeEditDialog(TESForm_CK *Class, HWND WindowHandle)
 	// If (max training level > 0) update "Training"
 	CheckDlgButton(WindowHandle, 1542, (*(uint8_t *)((__int64)Class + 0x95) > 0) ? BST_CHECKED : BST_UNCHECKED);
 
-	((void(__fastcall *)(TESForm_CK *, HWND))OFFSET(0x18AE640, 1530))(Class, WindowHandle);
+	((void(__fastcall *)(TESForm_CK *, HWND))OFFSET(0x18AE640, 1530))(Class, WindowHandle);// Original init
 }
 
 void hk_call_142D12196()
@@ -895,7 +895,7 @@ void hk_call_142D12196()
 
 void hk_sub_141481390(HWND ControlHandle)
 {
-	auto sub_141481030 = (void(*)(HWND, uint8_t, bool, __int64, __int64, __int64, __int64, __int64))OFFSET(0x1481030, 1530);
+	auto sub_141481030 = (void(*)(HWND, uint8_t, bool, __int64, __int64, __int64, __int64, __int64))OFFSET(0x1481030, 1530);// Add function parameter entry
 
 	sub_141481030(ControlHandle, 18, true, 0, 0, 0, 0, 0);	// MGEF Magic Effect
 	sub_141481030(ControlHandle, 21, false, 0, 0, 0, 0, 0);	// ENCH Enchantment
@@ -909,7 +909,7 @@ void hk_call_141434458(__int64 a1, uint32_t Color)
 	newColor |= ((Color >> 16) & 0xFF) << 8;
 	newColor |= ((Color >> 8) & 0xFF) << 16;
 
-	((void(__fastcall *)(__int64, uint32_t))OFFSET(0x1478E60, 1530))(a1, newColor);
+	((void(__fastcall *)(__int64, uint32_t))OFFSET(0x1478E60, 1530))(a1, newColor);// Set color
 }
 
 BOOL hk_call_1420AD5C9(HWND RichEditControl, const char *Text)
@@ -920,7 +920,7 @@ BOOL hk_call_1420AD5C9(HWND RichEditControl, const char *Text)
 
 void NiSkinInstance__LinkObject(__int64 SkinInstance, __int64 Stream)
 {
-	((void(__fastcall *)(__int64, __int64))OFFSET(0x26B9300, 1530))(SkinInstance, Stream);
+	((void(__fastcall *)(__int64, __int64))OFFSET(0x26B9300, 1530))(SkinInstance, Stream);// Original LinkObject
 
 	// SkinInstance->RootParent can't be null
 	__int64 rootParent = *(__int64 *)(SkinInstance + 0x20);
@@ -942,7 +942,7 @@ void *hk_call_1427D0AC0(__int64 ResourceManager, uint32_t IndexCount, __int64 a3
 
 void hk_jmp_140FD722E(__int64 a1, HWND DialogWindow)
 {
-	((void(__fastcall *)(__int64, HWND))OFFSET(0x1AE57B0, 1530))(a1, DialogWindow);
+	((void(__fastcall *)(__int64, HWND))OFFSET(0x1AE57B0, 1530))(a1, DialogWindow);// Original dialog init
 
 	if (LRESULT count = SendDlgItemMessageA(DialogWindow, 2017, LB_GETSELCOUNT, 0, 0); count != LB_ERR)
 	{
@@ -955,7 +955,7 @@ void hk_jmp_140FD722E(__int64 a1, HWND DialogWindow)
 			__int64 unknown = *(__int64 *)(a1 + 0x38);
 
 			if (data && data != unknown)
-				((void(__fastcall *)(__int64, __int64 *))OFFSET(0x1AE7340, 1530))(a1 + 0x1A0, &data);
+				((void(__fastcall *)(__int64, __int64 *))OFFSET(0x1AE7340, 1530))(a1 + 0x1A0, &data);// Add selected item
 		}
 	}
 }

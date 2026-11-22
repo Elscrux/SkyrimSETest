@@ -77,7 +77,7 @@ namespace MainWindow
 				SendMessageA(GetDlgItem(Hwnd, UI_EDITOR_TOOLBAR), TB_CHECKBUTTON, UI_EDITOR_TOGGLEGRASS_BUTTON, TRUE);
 
 				// Same for fog
-				CheckMenuItem(GetMenu(Hwnd), UI_EDITOR_TOGGLEFOG, *reinterpret_cast<bool *>(OFFSET(0x4F05728, 1530)) ? MF_CHECKED : MF_UNCHECKED);
+				CheckMenuItem(GetMenu(Hwnd), UI_EDITOR_TOGGLEFOG, *reinterpret_cast<bool *>(OFFSET(0x4F05728, 1530)) ? MF_CHECKED : MF_UNCHECKED);// bFogEnabled
 
 				CreateExtensionMenu(Hwnd, createInfo->hMenu);
 
@@ -129,7 +129,7 @@ namespace MainWindow
 			case UI_EDITOR_TOGGLEFOG:
 			{
 				// Call the CTRL+F5 hotkey function directly
-				((void(__fastcall *)())OFFSET(0x1319740, 1530))();
+				((void(__fastcall *)())OFFSET(0x1319740, 1530))();// Toggle fog hotkey handler
 			}
 			return 0;
 
@@ -235,8 +235,8 @@ namespace MainWindow
 							formList.back().EditorId = _strdup(Data->EditorId);
 						};
 
-						XUtil::DetourCall(OFFSET(0x13E32B0, 1530), callback);
-						CallWindowProcA(reinterpret_cast<WNDPROC>(OFFSET(0x13E6270, 1530)), Hwnd, WM_COMMAND, 1185, 0);
+						XUtil::DetourCall(OFFSET(0x13E32B0, 1530), callback);// Form list builder callback
+						CallWindowProcA(reinterpret_cast<WNDPROC>(OFFSET(0x13E6270, 1530)), Hwnd, WM_COMMAND, 1185, 0);// Data dialog proc (version control mode)
 
 						// Sort by: type, editor id, form id, then file offset
 						std::sort(formList.begin(), formList.end(),

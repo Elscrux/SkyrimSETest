@@ -20,7 +20,7 @@ namespace CellViewWindow
 		}
 		else if (Message == WM_SIZE)
 		{
-			auto labelRect = reinterpret_cast<RECT *>(OFFSET(0x3AFB570, 1530));
+			auto labelRect = reinterpret_cast<RECT *>(OFFSET(0x3AFB570, 1530));// "World Space" label rect
 
 			// Fix the "World Space" label positioning on window resize
 			RECT label;
@@ -99,7 +99,7 @@ namespace CellViewWindow
 	void UpdateCellList(void *Thisptr, HWND ControlHandle, __int64 Unknown)
 	{
 		SendMessage(ControlHandle, WM_SETREDRAW, FALSE, 0);
-		((void(__fastcall *)(void *, HWND, __int64))OFFSET(0x147FA70, 1530))(Thisptr, ControlHandle, Unknown);
+		((void(__fastcall *)(void *, HWND, __int64))OFFSET(0x147FA70, 1530))(Thisptr, ControlHandle, Unknown);// Original update
 		SendMessage(ControlHandle, WM_SETREDRAW, TRUE, 0);
 		RedrawWindow(ControlHandle, nullptr, nullptr, RDW_ERASE | RDW_INVALIDATE | RDW_NOCHILDREN);
 	}
@@ -107,7 +107,7 @@ namespace CellViewWindow
 	void UpdateObjectList(void *Thisptr, HWND *ControlHandle)
 	{
 		SendMessage(*ControlHandle, WM_SETREDRAW, FALSE, 0);
-		((void(__fastcall *)(void *, HWND *))OFFSET(0x13E0CE0, 1530))(Thisptr, ControlHandle);
+		((void(__fastcall *)(void *, HWND *))OFFSET(0x13E0CE0, 1530))(Thisptr, ControlHandle);// Original update
 		SendMessage(*ControlHandle, WM_SETREDRAW, TRUE, 0);
 		RedrawWindow(*ControlHandle, nullptr, nullptr, RDW_ERASE | RDW_INVALIDATE | RDW_NOCHILDREN);
 	}

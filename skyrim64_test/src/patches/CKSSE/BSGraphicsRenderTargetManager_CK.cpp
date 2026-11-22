@@ -6,7 +6,7 @@
 
 BSGraphics_CK::Renderer *BSGraphics_CK::Renderer::QInstance()
 {
-	return reinterpret_cast<Renderer *>(OFFSET(0x56B73A0, 1530));
+	return reinterpret_cast<Renderer *>(OFFSET(0x56B73A0, 1530));// Renderer singleton
 }
 
 void BSGraphics_CK::Renderer::SetResourceName(ID3D11DeviceChild *Resource, const char *Format, ...)
@@ -28,7 +28,7 @@ void BSGraphics_CK::Renderer::CreateRenderTarget(uint32_t TargetIndex, const cha
 {
 	Assert(TargetIndex < RENDER_TARGET_COUNT && TargetIndex != RENDER_TARGET_NONE);
 
-	auto device = *reinterpret_cast<ID3D11Device **>(OFFSET(0x56B6B40, 1530));
+	auto device = *reinterpret_cast<ID3D11Device **>(OFFSET(0x56B6B40, 1530));// D3D11 device
 	auto data = &pRenderTargets[TargetIndex];
 
 	auto hr = S_OK;
@@ -127,7 +127,7 @@ void BSGraphics_CK::Renderer::CreateDepthStencil(uint32_t TargetIndex, const cha
 {
 	Assert(TargetIndex < RENDER_TARGET_COUNT && TargetIndex != RENDER_TARGET_NONE);
 
-	auto device = *reinterpret_cast<ID3D11Device **>(OFFSET(0x56B6B40, 1530));
+	auto device = *reinterpret_cast<ID3D11Device **>(OFFSET(0x56B6B40, 1530));// D3D11 device
 	auto data = &pDepthStencils[TargetIndex];
 	auto hr = S_OK;
 
@@ -240,7 +240,7 @@ void BSGraphics_CK::Renderer::CreateCubemapRenderTarget(uint32_t TargetIndex, co
 {
 	Assert(TargetIndex < RENDER_TARGET_CUBEMAP_COUNT);
 
-	auto device = *reinterpret_cast<ID3D11Device **>(OFFSET(0x56B6B40, 1530));
+	auto device = *reinterpret_cast<ID3D11Device **>(OFFSET(0x56B6B40, 1530));// D3D11 device
 	auto data = &pCubemapRenderTargets[TargetIndex];
 	auto hr = S_OK;
 

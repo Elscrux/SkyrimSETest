@@ -27,9 +27,9 @@ namespace EditorUIDialogs
 			if (LOWORD(wParam) != UI_LIPRECORD_DIALOG_STOPRECORD)
 				return FALSE;
 
-			*reinterpret_cast<bool *>(OFFSET(0x3AFAE28, 1530)) = false;
+			*reinterpret_cast<bool *>(OFFSET(0x3AFAE28, 1530)) = false;// bRecording
 
-			if (FAILED(((HRESULT(__fastcall *)(bool))OFFSET(0x13D5310, 1530))(false)))
+			if (FAILED(((HRESULT(__fastcall *)(bool))OFFSET(0x13D5310, 1530))(false)))// Stop capture
 				MessageBoxA(DialogHwnd, "Error with DirectSoundCapture buffer.", "DirectSound Error", MB_ICONERROR);
 
 			return LipRecordDialogProc(DialogHwnd, WM_APP, 0, 0);
@@ -37,9 +37,9 @@ namespace EditorUIDialogs
 		case UI_LIPRECORD_DIALOG_STARTRECORD:
 			// Start recording
 			ShowWindow(DialogHwnd, SW_SHOW);
-			*reinterpret_cast<bool *>(OFFSET(0x3AFAE28, 1530)) = true;
+			*reinterpret_cast<bool *>(OFFSET(0x3AFAE28, 1530)) = true;// bRecording
 
-			if (FAILED(((HRESULT(__fastcall *)(bool))OFFSET(0x13D5310, 1530))(true)))
+			if (FAILED(((HRESULT(__fastcall *)(bool))OFFSET(0x13D5310, 1530))(true)))// Start capture
 			{
 				MessageBoxA(DialogHwnd, "Error with DirectSoundCapture buffer.", "DirectSound Error", MB_ICONERROR);
 				return LipRecordDialogProc(DialogHwnd, WM_APP, 0, 0);
@@ -57,13 +57,13 @@ namespace EditorUIDialogs
 		auto updateListViewItems = [This]
 		{
 			if (!disableListViewUpdates)
-				((void(__fastcall *)(void *))OFFSET(0x20A9870, 1530))(This);
+				((void(__fastcall *)(void *))OFFSET(0x20A9870, 1530))(This);// Update list view items
 		};
 
 		switch (Message)
 		{
 		case WM_SIZE:
-			((void(__fastcall *)(void *))OFFSET(0x20A9CF0, 1530))(This);
+			((void(__fastcall *)(void *))OFFSET(0x20A9CF0, 1530))(This);// Resize layout
 			break;
 
 		case WM_NOTIFY:
@@ -81,7 +81,7 @@ namespace EditorUIDialogs
 
 		case WM_INITDIALOG:
 			disableListViewUpdates = true;
-			((void(__fastcall *)(void *))OFFSET(0x20A99C0, 1530))(This);
+			((void(__fastcall *)(void *))OFFSET(0x20A99C0, 1530))(This);// Insert all items
 			disableListViewUpdates = false;
 
 			// Update it ONCE after everything is inserted
@@ -96,11 +96,11 @@ namespace EditorUIDialogs
 			{
 				disableListViewUpdates = true;
 				if (param == UI_COMIPLESCRIPT_DIALOG_CHECKALL)
-					((void(__fastcall *)(void *))OFFSET(0x20AA080, 1530))(This);
+					((void(__fastcall *)(void *))OFFSET(0x20AA080, 1530))(This);// Check all
 				else if (param == UI_COMIPLESCRIPT_DIALOG_UNCHECKALL)
-					((void(__fastcall *)(void *))OFFSET(0x20AA130, 1530))(This);
+					((void(__fastcall *)(void *))OFFSET(0x20AA130, 1530))(This);// Uncheck all
 				else if (param == UI_COMIPLESCRIPT_DIALOG_CHECKALLCHECKEDOUT)
-					((void(__fastcall *)(void *))OFFSET(0x20AA1E0, 1530))(This);
+					((void(__fastcall *)(void *))OFFSET(0x20AA1E0, 1530))(This);// Check all checked-out
 				disableListViewUpdates = false;
 
 				updateListViewItems();
@@ -109,12 +109,12 @@ namespace EditorUIDialogs
 			else if (param == UI_COMIPLESCRIPT_DIALOG_COMPILE)
 			{
 				// "Compile" button
-				((void(__fastcall *)(void *))OFFSET(0x20A9F30, 1530))(This);
+				((void(__fastcall *)(void *))OFFSET(0x20A9F30, 1530))(This);// Compile
 			}
 		}
 		break;
 		}
 
-		return ((LRESULT(__fastcall *)(void *, UINT, WPARAM, LPARAM))OFFSET(0x20ABD90, 1530))(This, Message, wParam, lParam);
+		return ((LRESULT(__fastcall *)(void *, UINT, WPARAM, LPARAM))OFFSET(0x20ABD90, 1530))(This, Message, wParam, lParam);// Original dialog proc
 	}
 }

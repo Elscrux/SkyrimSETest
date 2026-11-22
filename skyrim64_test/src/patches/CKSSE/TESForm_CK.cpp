@@ -19,35 +19,35 @@ uint32_t TESForm_CK::GetFormID() const
 
 TESForm_CK *TESForm_CK::GetFormByNumericID(uint32_t SearchID)
 {
-	return ((TESForm_CK *(__fastcall *)(uint32_t))OFFSET(0x16B8780, 1530))(SearchID);
+	return ((TESForm_CK *(__fastcall *)(uint32_t))OFFSET(0x16B8780, 1530))(SearchID);// GetFormByNumericID
 }
 
 void *TESForm_CK::AlteredFormList_Create(TESForm_CK::Array *Array, uint32_t Unknown)
 {
 	AlteredFormListShadow.clear();
 
-	return ((void *(__fastcall *)(TESForm_CK::Array *, uint32_t))OFFSET(0x16C6990, 1530))(Array, Unknown);
+	return ((void *(__fastcall *)(TESForm_CK::Array *, uint32_t))OFFSET(0x16C6990, 1530))(Array, Unknown);// Original create
 }
 
 void TESForm_CK::AlteredFormList_RemoveAllEntries(TESForm_CK::Array *Array, bool Unknown)
 {
 	AlteredFormListShadow.clear();
 
-	((void(__fastcall *)(TESForm_CK::Array *, bool))OFFSET(0x139B2B0, 1530))(Array, Unknown);
+	((void(__fastcall *)(TESForm_CK::Array *, bool))OFFSET(0x139B2B0, 1530))(Array, Unknown);// Original remove all
 }
 
 void TESForm_CK::AlteredFormList_Insert(TESForm_CK::Array *Array, TESForm_CK *&Entry)
 {
 	AlteredFormListShadow.insert(Entry);
 
-	((void(__fastcall *)(TESForm_CK::Array *, TESForm_CK *&))OFFSET(0x146A660, 1530))(Array, Entry);
+	((void(__fastcall *)(TESForm_CK::Array *, TESForm_CK *&))OFFSET(0x146A660, 1530))(Array, Entry);// Original insert
 }
 
 void TESForm_CK::AlteredFormList_RemoveEntry(TESForm_CK::Array *Array, uint32_t Index, uint32_t Unknown)
 {
 	AlteredFormListShadow.erase(Array->at(Index));
 
-	((void(__fastcall *)(TESForm_CK::Array *, uint32_t, uint32_t))OFFSET(0x165EA50, 1530))(Array, Index, Unknown);
+	((void(__fastcall *)(TESForm_CK::Array *, uint32_t, uint32_t))OFFSET(0x165EA50, 1530))(Array, Index, Unknown);// Original remove
 }
 
 bool TESForm_CK::AlteredFormList_ElementExists(TESForm_CK::Array *Array, TESForm_CK *&Entry)
@@ -60,7 +60,7 @@ void FormReferenceMap_RemoveAllEntries()
 	for (auto [k, v] : FormReferenceMap)
 	{
 		if (v)
-			((void(__fastcall *)(TESForm_CK::Array *, int))OFFSET(0x149F560, 1530))(v, 1);
+			((void(__fastcall *)(TESForm_CK::Array *, int))OFFSET(0x149F560, 1530))(v, 1);// Array destructor
 	}
 
 	FormReferenceMap.clear();
@@ -75,10 +75,10 @@ TESForm_CK::Array *FormReferenceMap_FindOrCreate(uint64_t Key, bool Create)
 
 	if (Create)
 	{
-		auto *ptr = ((TESForm_CK::Array *(__fastcall *)(size_t))OFFSET(0x1219450, 1530))(24);
+		auto *ptr = ((TESForm_CK::Array *(__fastcall *)(size_t))OFFSET(0x1219450, 1530))(24);// Allocate array
 
 		if (ptr)
-			ptr = ((TESForm_CK::Array *(__fastcall *)(TESForm_CK::Array *))OFFSET(0x1397CD0, 1530))(ptr);
+			ptr = ((TESForm_CK::Array *(__fastcall *)(TESForm_CK::Array *))OFFSET(0x1397CD0, 1530))(ptr);// Array constructor
 
 		FormReferenceMap.insert_or_assign(Key, ptr);
 		return ptr;
@@ -97,7 +97,7 @@ void FormReferenceMap_RemoveEntry(uint64_t Key)
 		FormReferenceMap.erase(itr);
 
 		if (ptr)
-			((void(__fastcall *)(TESForm_CK::Array *, int))OFFSET(0x149F560, 1530))(ptr, 1);
+			((void(__fastcall *)(TESForm_CK::Array *, int))OFFSET(0x149F560, 1530))(ptr, 1);// Array destructor
 	}
 }
 

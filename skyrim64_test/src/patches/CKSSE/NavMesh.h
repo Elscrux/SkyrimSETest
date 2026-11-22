@@ -139,8 +139,8 @@ public:
 		}
 		else
 		{
-			auto PathingGetSingleton = (void *(__fastcall *)())OFFSET(0x1354BC0, 1530);
-			auto PathingGetForm = (NavMesh *(__fastcall *)(void *, uint32_t))OFFSET(0x1D9C8A0, 1530);
+			auto PathingGetSingleton = (void *(__fastcall *)())OFFSET(0x1354BC0, 1530);// Pathing singleton
+			auto PathingGetForm = (NavMesh *(__fastcall *)(void *, uint32_t))OFFSET(0x1D9C8A0, 1530);// Get navmesh by id
 
 			BSNavmesh::BSNavmeshTriangle& tri = m_Data.m_Triangles.at(TriangleIndex);
 

@@ -22,7 +22,7 @@ int TESFile_CK::hk_LoadTESInfo()
 
 			// Strip ESM flag, clear loaded ONAM data
 			m_RecordFlags &= ~FILE_RECORD_ESM;
-			((void(__fastcall *)(TESFile_CK *))OFFSET(0x166CC60, 1530))(this);
+			((void(__fastcall *)(TESFile_CK *))OFFSET(0x166CC60, 1530))(this);// Clear ONAM data
 		}
 	}
 	
@@ -53,7 +53,7 @@ __int64 TESFile_CK::hk_WriteTESInfo()
 			{
 				LogWindow::Log("Regenerating ONAM data for master file '%s'...\n", m_FileName);
 
-				((void(__fastcall *)(TESFile_CK *))OFFSET(0x166CCF0, 1530))(this);
+				((void(__fastcall *)(TESFile_CK *))OFFSET(0x166CCF0, 1530))(this);// Regenerate ONAM data
 				resetEsmFlag = true;
 			}
 		}

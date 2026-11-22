@@ -114,16 +114,16 @@ void Patch_TESVCreationKit()
 	//
 	// BSPointerHandle(Manager)
 	//
-	XUtil::DetourJump(OFFSET(0x141A5C0, 1530), &BSPointerHandleManager<>::InitSDM);
-	XUtil::DetourJump(OFFSET(0x1770910, 1530), &HandleManager::KillSDM);
-	XUtil::DetourJump(OFFSET(0x1770560, 1530), &HandleManager::WarnForUndestroyedHandles);
-	XUtil::DetourJump(OFFSET(0x12E2260, 1530), &BSPointerHandleManagerInterface<>::GetCurrentHandle);
-	XUtil::DetourJump(OFFSET(0x12E1BE0, 1530), &BSPointerHandleManagerInterface<>::CreateHandle);
-	XUtil::DetourJump(OFFSET(0x1291050, 1530), &BSPointerHandleManagerInterface<>::Destroy1);
-	XUtil::DetourJump(OFFSET(0x12E1F70, 1530), &BSPointerHandleManagerInterface<>::Destroy2);
-	XUtil::DetourJump(OFFSET(0x1293870, 1530), &BSPointerHandleManagerInterface<>::GetSmartPointer1);
-	XUtil::DetourJump(OFFSET(0x12E25B0, 1530), &BSPointerHandleManagerInterface<>::GetSmartPointer2);
-	XUtil::DetourJump(OFFSET(0x14C52B0, 1530), &BSPointerHandleManagerInterface<>::IsValid);
+	XUtil::DetourJump(OFFSET(0x141A5C0, 1530), &BSPointerHandleManager<>::InitSDM);// BSPointerHandleManager init
+	XUtil::DetourJump(OFFSET(0x1770910, 1530), &HandleManager::KillSDM);// HandleManager teardown
+	XUtil::DetourJump(OFFSET(0x1770560, 1530), &HandleManager::WarnForUndestroyedHandles);// Leak warning on shutdown
+	XUtil::DetourJump(OFFSET(0x12E2260, 1530), &BSPointerHandleManagerInterface<>::GetCurrentHandle);// Get handle for a form
+	XUtil::DetourJump(OFFSET(0x12E1BE0, 1530), &BSPointerHandleManagerInterface<>::CreateHandle);// Create handle for a form
+	XUtil::DetourJump(OFFSET(0x1291050, 1530), &BSPointerHandleManagerInterface<>::Destroy1);// Destroy handle (by value)
+	XUtil::DetourJump(OFFSET(0x12E1F70, 1530), &BSPointerHandleManagerInterface<>::Destroy2);// Destroy handle (by ref)
+	XUtil::DetourJump(OFFSET(0x1293870, 1530), &BSPointerHandleManagerInterface<>::GetSmartPointer1);// Resolve handle to NiPointer (out param)
+	XUtil::DetourJump(OFFSET(0x12E25B0, 1530), &BSPointerHandleManagerInterface<>::GetSmartPointer2);// Resolve handle to NiPointer (in/out param)
+	XUtil::DetourJump(OFFSET(0x14C52B0, 1530), &BSPointerHandleManagerInterface<>::IsValid);// Check handle validity
 
 	// Stub out the rest of the functions which shouldn't ever be called now
 	XUtil::PatchMemory(OFFSET(0x12E38A0, 1530), { 0xCC });// BSUntypedPointerHandle::Clear - 1412E38A0
@@ -176,17 +176,17 @@ void Patch_TESVCreationKit()
 	XUtil::PatchMemory(OFFSET(0x2DA5899, 1530), (uint8_t *)&tintResolution, sizeof(uint32_t));
 
 	// Prevent internal filesystem reloads when exporting FaceGen for many NPCs
-	XUtil::DetourJump(OFFSET(0x12D1AC0, 1530), &ExportFaceGenForSelectedNPCs);
-	XUtil::PatchMemoryNop(OFFSET(0x18F4D4A, 1530), 5);
+	XUtil::DetourJump(OFFSET(0x12D1AC0, 1530), &ExportFaceGenForSelectedNPCs);// FaceGen export entry
+	XUtil::PatchMemoryNop(OFFSET(0x18F4D4A, 1530), 5);// Filesystem reload call
 
 	//
 	// LipGen
 	//
-	XUtil::DetourJump(OFFSET(0x20F35E0, 1530), &CreateLipGenProcess);
-	XUtil::DetourJump(OFFSET(0x13C4C80, 1530), &IsLipDataPresent);
-	XUtil::DetourJump(OFFSET(0x1791240, 1530), &WriteLipData);
-	XUtil::DetourCall(OFFSET(0x13D5443, 1530), &IsWavDataPresent);
-	XUtil::DetourJump(OFFSET(0x13D29B0, 1530), &EditorUIDialogs::LipRecordDialogProc);
+	XUtil::DetourJump(OFFSET(0x20F35E0, 1530), &CreateLipGenProcess);// FaceFXWrapper process spawn
+	XUtil::DetourJump(OFFSET(0x13C4C80, 1530), &IsLipDataPresent);// Temp.lip check
+	XUtil::DetourJump(OFFSET(0x1791240, 1530), &WriteLipData);// LIP file move
+	XUtil::DetourCall(OFFSET(0x13D5443, 1530), &IsWavDataPresent);// WAV check call
+	XUtil::DetourJump(OFFSET(0x13D29B0, 1530), &EditorUIDialogs::LipRecordDialogProc);// "Recording..." dialog proc
 
 	//
 	// MemoryManager
@@ -200,30 +200,30 @@ void Patch_TESVCreationKit()
 	XUtil::PatchMemory(OFFSET(0x24488C0, 1530), { 0xC3 });							// [64MB ] ScrapHeap deinit
 																					// [128MB] BSScaleformSysMemMapper is untouched due to complexity
 
-	XUtil::DetourJump(OFFSET(0x2440380, 1530), &MemoryManager::Allocate);
-	XUtil::DetourJump(OFFSET(0x24407A0, 1530), &MemoryManager::Deallocate);
-	XUtil::DetourJump(OFFSET(0x243FBA0, 1530), &MemoryManager::Size);
-	XUtil::DetourJump(OFFSET(0x2447FA0, 1530), &ScrapHeap::Allocate);
-	XUtil::DetourJump(OFFSET(0x24485F0, 1530), &ScrapHeap::Deallocate);
+	XUtil::DetourJump(OFFSET(0x2440380, 1530), &MemoryManager::Allocate);// MemoryManager::Allocate
+	XUtil::DetourJump(OFFSET(0x24407A0, 1530), &MemoryManager::Deallocate);// MemoryManager::Deallocate
+	XUtil::DetourJump(OFFSET(0x243FBA0, 1530), &MemoryManager::Size);// MemoryManager::Size
+	XUtil::DetourJump(OFFSET(0x2447FA0, 1530), &ScrapHeap::Allocate);// ScrapHeap::Allocate
+	XUtil::DetourJump(OFFSET(0x24485F0, 1530), &ScrapHeap::Deallocate);// ScrapHeap::Deallocate
 
 	//
 	// NiRTTI
 	//
-	XUtil::DetourJump(OFFSET(0x269AD20, 1530), &NiRTTI::__ctor__);
+	XUtil::DetourJump(OFFSET(0x269AD20, 1530), &NiRTTI::__ctor__);// NiRTTI constructor
 
 	//
 	// NavMesh
 	//
 	if (g_INI.GetBoolean("CreationKit", "NavMeshPseudoDelete", false))
 	{
-		*(uintptr_t *)&NavMesh::DeleteTriangle = Detours::X64::DetourFunctionClass(OFFSET(0x1D618E0, 1530), &NavMesh::hk_DeleteTriangle);
+		*(uintptr_t *)&NavMesh::DeleteTriangle = Detours::X64::DetourFunctionClass(OFFSET(0x1D618E0, 1530), &NavMesh::hk_DeleteTriangle);// NavMesh::DeleteTriangle
 
-		XUtil::DetourCall(OFFSET(0x1D6984F, 1530), &BSNavmesh::BSNavmeshTriangle::hk_GetVertexIndex_DegenerateCheck);
-		XUtil::DetourCall(OFFSET(0x1D699E6, 1530), &BSNavmesh::BSNavmeshTriangle::hk_GetVertexIndex_DegenerateCheck);
-		XUtil::DetourCall(OFFSET(0x1D69B80, 1530), &BSNavmesh::BSNavmeshTriangle::hk_GetVertexIndex_DegenerateCheck);
+		XUtil::DetourCall(OFFSET(0x1D6984F, 1530), &BSNavmesh::BSNavmeshTriangle::hk_GetVertexIndex_DegenerateCheck);// GetVertexIndex call sites
+		XUtil::DetourCall(OFFSET(0x1D699E6, 1530), &BSNavmesh::BSNavmeshTriangle::hk_GetVertexIndex_DegenerateCheck);// ^
+		XUtil::DetourCall(OFFSET(0x1D69B80, 1530), &BSNavmesh::BSNavmeshTriangle::hk_GetVertexIndex_DegenerateCheck);// ^
 
-		XUtil::DetourCall(OFFSET(0x1D6A42B, 1530), &BSNavmesh::BSNavmeshTriangle::hk_GetVertexIndex_VertexCheck);
-		XUtil::DetourCall(OFFSET(0x1D6A580, 1530), &BSNavmesh::BSNavmeshTriangle::hk_GetVertexIndex_VertexCheck);
+		XUtil::DetourCall(OFFSET(0x1D6A42B, 1530), &BSNavmesh::BSNavmeshTriangle::hk_GetVertexIndex_VertexCheck);// GetVertexIndex call sites (vertex check variant)
+		XUtil::DetourCall(OFFSET(0x1D6A580, 1530), &BSNavmesh::BSNavmeshTriangle::hk_GetVertexIndex_VertexCheck);// ^
 
 		XUtil::PatchMemory(OFFSET(0x1FF9BAC, 1530), { 0xE9, 0xA1, 0x01, 0x00, 0x00 });// Prevent vertices from being deleted separately
 	}
@@ -231,18 +231,18 @@ void Patch_TESVCreationKit()
 	//
 	// TESForm
 	//
-	XUtil::DetourJump(OFFSET(0x16C0650, 1530), &FormReferenceMap_RemoveAllEntries);
-	XUtil::DetourJump(OFFSET(0x16C0A90, 1530), &FormReferenceMap_FindOrCreate);
-	XUtil::DetourJump(OFFSET(0x16C0B50, 1530), &FormReferenceMap_RemoveEntry);
-	XUtil::DetourJump(OFFSET(0x146C130, 1530), &FormReferenceMap_Get);
+	XUtil::DetourJump(OFFSET(0x16C0650, 1530), &FormReferenceMap_RemoveAllEntries);// FormReferenceMap::RemoveAllEntries
+	XUtil::DetourJump(OFFSET(0x16C0A90, 1530), &FormReferenceMap_FindOrCreate);// FormReferenceMap::FindOrCreate
+	XUtil::DetourJump(OFFSET(0x16C0B50, 1530), &FormReferenceMap_RemoveEntry);// FormReferenceMap::RemoveEntry
+	XUtil::DetourJump(OFFSET(0x146C130, 1530), &FormReferenceMap_Get);// FormReferenceMap::Get
 
-	XUtil::PatchMemory(OFFSET(0x16C081E, 1530), { 0xCC });
-	XUtil::DetourCall(OFFSET(0x16C09DF, 1530), &TESForm_CK::AlteredFormList_Create);
-	XUtil::DetourCall(OFFSET(0x163D738, 1530), &TESForm_CK::AlteredFormList_RemoveAllEntries);
-	XUtil::DetourCall(OFFSET(0x16B95E2, 1530), &TESForm_CK::AlteredFormList_Insert);
-	XUtil::DetourCall(OFFSET(0x16B8EE6, 1530), &TESForm_CK::AlteredFormList_RemoveEntry);
-	XUtil::DetourCall(OFFSET(0x16B9693, 1530), &TESForm_CK::AlteredFormList_RemoveEntry);
-	XUtil::DetourCall(OFFSET(0x16B95BD, 1530), &TESForm_CK::AlteredFormList_ElementExists);
+	XUtil::PatchMemory(OFFSET(0x16C081E, 1530), { 0xCC });// Stub out unreachable branch
+	XUtil::DetourCall(OFFSET(0x16C09DF, 1530), &TESForm_CK::AlteredFormList_Create);// AlteredFormList::Create
+	XUtil::DetourCall(OFFSET(0x163D738, 1530), &TESForm_CK::AlteredFormList_RemoveAllEntries);// AlteredFormList::RemoveAllEntries
+	XUtil::DetourCall(OFFSET(0x16B95E2, 1530), &TESForm_CK::AlteredFormList_Insert);// AlteredFormList::Insert
+	XUtil::DetourCall(OFFSET(0x16B8EE6, 1530), &TESForm_CK::AlteredFormList_RemoveEntry);// AlteredFormList::RemoveEntry
+	XUtil::DetourCall(OFFSET(0x16B9693, 1530), &TESForm_CK::AlteredFormList_RemoveEntry);// ^
+	XUtil::DetourCall(OFFSET(0x16B95BD, 1530), &TESForm_CK::AlteredFormList_ElementExists);// AlteredFormList::ElementExists
 
 	//
 	// UI
@@ -266,26 +266,27 @@ void Patch_TESVCreationKit()
 
 	if (g_INI.GetBoolean("CreationKit", "UIHotkeys", false))
 	{
-		Detours::X64::DetourFunctionClass(OFFSET(0x1008538, 1530), &EditorUI::RegisterHotkeyFunction);
+		Detours::X64::DetourFunctionClass(OFFSET(0x1008538, 1530), &EditorUI::RegisterHotkeyFunction);// Hotkey registration
 	}
 
 	if (g_INI.GetBoolean("CreationKit", "UI", false))
 	{
 		EditorUI::Initialize();
 
+		// Main window WndProc (handles WM_COMMAND for all menu items)
 		*(uintptr_t *)&MainWindow::OldWndProc = Detours::X64::DetourFunctionClass(OFFSET(0x13F3770, 1530), &MainWindow::WndProc);
-		*(uintptr_t *)&ObjectWindow::OldObjectWindowProc = Detours::X64::DetourFunctionClass(OFFSET(0x12C3ED0, 1530), &ObjectWindow::ObjectWindowProc);
-		*(uintptr_t *)&CellViewWindow::OldCellViewProc = Detours::X64::DetourFunctionClass(OFFSET(0x13D8F40, 1530), &CellViewWindow::CellViewProc);
-		*(uintptr_t *)&DataDialogWindow::OldDataDialogProc = Detours::X64::DetourFunctionClass(OFFSET(0x13E6270, 1530), &DataDialogWindow::DataDialogProc);
+		*(uintptr_t *)&ObjectWindow::OldObjectWindowProc = Detours::X64::DetourFunctionClass(OFFSET(0x12C3ED0, 1530), &ObjectWindow::ObjectWindowProc);// Object Window dialog proc
+		*(uintptr_t *)&CellViewWindow::OldCellViewProc = Detours::X64::DetourFunctionClass(OFFSET(0x13D8F40, 1530), &CellViewWindow::CellViewProc);// Cell View dialog proc
+		*(uintptr_t *)&DataDialogWindow::OldDataDialogProc = Detours::X64::DetourFunctionClass(OFFSET(0x13E6270, 1530), &DataDialogWindow::DataDialogProc);// File > Data dialog proc
 		LogWindow::Log("[Headless] Installing LoadDialogOpen detour...");
-		*(uintptr_t *)&Headless::LoadDialogOpenTrampoline = Detours::X64::DetourFunctionClass(OFFSET(0x13A0910, 1530), &Headless::hk_LoadDialogOpen);
+		*(uintptr_t *)&Headless::LoadDialogOpenTrampoline = Detours::X64::DetourFunctionClass(OFFSET(0x13A0910, 1530), &Headless::hk_LoadDialogOpen);// "Loading files" progress dialog opener
 		LogWindow::Log("[Headless] LoadDialogOpen detour installed (trampoline=%p).", reinterpret_cast<void *>(Headless::LoadDialogOpenTrampoline));
-		*(uintptr_t *)&Headless::LoadAllFilesTrampoline = Detours::X64::DetourFunctionClass(OFFSET(0x163A8F0, 1530), &Headless::hk_LoadAllFiles);
-		*(uintptr_t *)&Headless::LoadFileTrampoline = Detours::X64::DetourFunctionClass(OFFSET(0x163B920, 1530), &Headless::hk_LoadFile);
-		*(uintptr_t *)&Headless::LoadEntryTrampoline = Detours::X64::DetourFunctionClass(OFFSET(0x14245B0, 1530), &Headless::hk_LoadEntry);
-		*(uintptr_t *)&Headless::LoadAllUITrampoline = Detours::X64::DetourFunctionClass(OFFSET(0x140AB80, 1530), &Headless::hk_LoadAllUI);
-		*(uintptr_t *)&Headless::LoadActiveFileTrampoline = Detours::X64::DetourFunctionClass(OFFSET(0x140A670, 1530), &Headless::hk_LoadActiveFile);
-		*(uintptr_t *)&Headless::SavePluginGateTrampoline = Detours::X64::DetourFunctionClass(OFFSET(0x1436D60, 1530), &Headless::hk_SavePluginGate);
+		*(uintptr_t *)&Headless::LoadAllFilesTrampoline = Detours::X64::DetourFunctionClass(OFFSET(0x163A8F0, 1530), &Headless::hk_LoadAllFiles);// Load all files in a TESFile handler
+		*(uintptr_t *)&Headless::LoadFileTrampoline = Detours::X64::DetourFunctionClass(OFFSET(0x163B920, 1530), &Headless::hk_LoadFile);// Per-file loader (TESFile)
+		*(uintptr_t *)&Headless::LoadEntryTrampoline = Detours::X64::DetourFunctionClass(OFFSET(0x14245B0, 1530), &Headless::hk_LoadEntry);// Runtime-dispatched load entry point
+		*(uintptr_t *)&Headless::LoadAllUITrampoline = Detours::X64::DetourFunctionClass(OFFSET(0x140AB80, 1530), &Headless::hk_LoadAllUI);// Load-all UI routine
+		*(uintptr_t *)&Headless::LoadActiveFileTrampoline = Detours::X64::DetourFunctionClass(OFFSET(0x140A670, 1530), &Headless::hk_LoadActiveFile);// Load active file + masters (0xCA6 dialog task)
+		*(uintptr_t *)&Headless::SavePluginGateTrampoline = Detours::X64::DetourFunctionClass(OFFSET(0x1436D60, 1530), &Headless::hk_SavePluginGate);// "Save Plugin?" gate on the Data dialog OK path
 		LogWindow::Log("[Headless] Loader detours: LoadAllFiles=%p LoadFile=%p LoadEntry=%p LoadAllUI=%p LoadActiveFile=%p SaveGate=%p",
 			reinterpret_cast<void *>(Headless::LoadAllFilesTrampoline), reinterpret_cast<void *>(Headless::LoadFileTrampoline),
 			reinterpret_cast<void *>(Headless::LoadEntryTrampoline), reinterpret_cast<void *>(Headless::LoadAllUITrampoline),
@@ -307,19 +308,19 @@ void Patch_TESVCreationKit()
 		XUtil::PatchMemory(OFFSET(0x1582E85, 1530), { 0x74, 0x20 });	// ^
 		XUtil::DetourCall(OFFSET(0x18276C9, 1530), &ArrayQuickSortRecursive<class BGSEntryPointPerkEntry *, true>);// Stable sort for perk entry window
 
-		XUtil::DetourJump(OFFSET(0x1256600, 1530), &LogWindow::LogWarning);
-		XUtil::DetourJump(OFFSET(0x243D610, 1530), &LogWindow::LogWarning);
-		XUtil::DetourJump(OFFSET(0x1CD29E0, 1530), &LogWindow::LogWarning);
-		XUtil::DetourJump(OFFSET(0x122C5F0, 1530), &LogWindow::LogWarningUnknown1);
-		XUtil::DetourJump(OFFSET(0x137FC60, 1530), &LogWindow::LogWarningUnknown1);
-		XUtil::DetourJump(OFFSET(0x1FCB030, 1530), &LogWindow::LogWarningUnknown1);
-		XUtil::DetourJump(OFFSET(0x2452480, 1530), &LogWindow::LogWarningUnknown1);
-		XUtil::DetourJump(OFFSET(0x243D5A0, 1530), &LogWindow::LogWarningUnknown1);
-		XUtil::DetourJump(OFFSET(0x27A7DA0, 1530), &LogWindow::LogWarningUnknown1);
-		XUtil::DetourJump(OFFSET(0x27A6150, 1530), &LogWindow::LogWarningUnknown2);
-		XUtil::DetourJump(OFFSET(0x27A6270, 1530), &LogWindow::LogWarningUnknown2);
-		XUtil::DetourCall(OFFSET(0x163D3D1, 1530), &LogWindow::LogWarningUnknown2);
-		XUtil::DetourJump(OFFSET(0x243D260, 1530), &LogWindow::LogAssert);
+		XUtil::DetourJump(OFFSET(0x1256600, 1530), &LogWindow::LogWarning);// LogWarning dispatch (3 entry points)
+		XUtil::DetourJump(OFFSET(0x243D610, 1530), &LogWindow::LogWarning);// ^
+		XUtil::DetourJump(OFFSET(0x1CD29E0, 1530), &LogWindow::LogWarning);// ^
+		XUtil::DetourJump(OFFSET(0x122C5F0, 1530), &LogWindow::LogWarningUnknown1);// LogWarning variants with unknown type
+		XUtil::DetourJump(OFFSET(0x137FC60, 1530), &LogWindow::LogWarningUnknown1);// ^
+		XUtil::DetourJump(OFFSET(0x1FCB030, 1530), &LogWindow::LogWarningUnknown1);// ^
+		XUtil::DetourJump(OFFSET(0x2452480, 1530), &LogWindow::LogWarningUnknown1);// ^
+		XUtil::DetourJump(OFFSET(0x243D5A0, 1530), &LogWindow::LogWarningUnknown1);// ^
+		XUtil::DetourJump(OFFSET(0x27A7DA0, 1530), &LogWindow::LogWarningUnknown1);// ^
+		XUtil::DetourJump(OFFSET(0x27A6150, 1530), &LogWindow::LogWarningUnknown2);// LogWarning variants with extra arg
+		XUtil::DetourJump(OFFSET(0x27A6270, 1530), &LogWindow::LogWarningUnknown2);// ^
+		XUtil::DetourCall(OFFSET(0x163D3D1, 1530), &LogWindow::LogWarningUnknown2);// ^
+		XUtil::DetourJump(OFFSET(0x243D260, 1530), &LogWindow::LogAssert);// Assertion logging
 	}
 
 	if (g_INI.GetBoolean("CreationKit", "DisableWindowGhosting", false))
@@ -328,13 +329,13 @@ void Patch_TESVCreationKit()
 	}
 
 	// Deferred dialog loading (batched UI updates)
-	XUtil::DetourJump(OFFSET(0x1985F20, 1530), &SortDialogueInfo);
-	XUtil::DetourJump(OFFSET(0x13B9AD0, 1530), &EditorUI::ComboBoxInsertItemDeferred);
-	XUtil::DetourJump(OFFSET(0x13BA4D0, 1530), &EditorUI::ListViewInsertItemDeferred);
-	XUtil::DetourCall(OFFSET(0x12C8B63, 1530), &ObjectWindow::UpdateTreeView);
-	XUtil::DetourCall(OFFSET(0x13DAB04, 1530), &CellViewWindow::UpdateCellList);
-	XUtil::DetourCall(OFFSET(0x13E117C, 1530), &CellViewWindow::UpdateObjectList);
-	XUtil::DetourJump(OFFSET(0x20A9710, 1530), &EditorUIDialogs::CSScript_PickScriptsToCompileDlgProc);
+	XUtil::DetourJump(OFFSET(0x1985F20, 1530), &SortDialogueInfo);// Dialogue info sort (batched)
+	XUtil::DetourJump(OFFSET(0x13B9AD0, 1530), &EditorUI::ComboBoxInsertItemDeferred);// ComboBox insert (batched)
+	XUtil::DetourJump(OFFSET(0x13BA4D0, 1530), &EditorUI::ListViewInsertItemDeferred);// ListView insert (batched)
+	XUtil::DetourCall(OFFSET(0x12C8B63, 1530), &ObjectWindow::UpdateTreeView);// Object Window tree update
+	XUtil::DetourCall(OFFSET(0x13DAB04, 1530), &CellViewWindow::UpdateCellList);// Cell View cell list update
+	XUtil::DetourCall(OFFSET(0x13E117C, 1530), &CellViewWindow::UpdateObjectList);// Cell View object list update
+	XUtil::DetourJump(OFFSET(0x20A9710, 1530), &EditorUIDialogs::CSScript_PickScriptsToCompileDlgProc);// "Pick scripts to compile" dialog proc
 
 	// Disable useless "Processing Topic X..." status bar updates
 	XUtil::PatchMemoryNop(OFFSET(0x199DE29, 1530), 5);
@@ -351,22 +352,22 @@ void Patch_TESVCreationKit()
 
 	if (TESFile_CK::AllowSaveESM || TESFile_CK::AllowMasterESP)
 	{
-		*(uintptr_t *)&TESFile_CK::LoadTESInfo = Detours::X64::DetourFunctionClass(OFFSET(0x1664CC0, 1530), &TESFile_CK::hk_LoadTESInfo);
-		*(uintptr_t *)&TESFile_CK::WriteTESInfo = Detours::X64::DetourFunctionClass(OFFSET(0x1665520, 1530), &TESFile_CK::hk_WriteTESInfo);
+		*(uintptr_t *)&TESFile_CK::LoadTESInfo = Detours::X64::DetourFunctionClass(OFFSET(0x1664CC0, 1530), &TESFile_CK::hk_LoadTESInfo);// TESFile::LoadTESInfo
+		*(uintptr_t *)&TESFile_CK::WriteTESInfo = Detours::X64::DetourFunctionClass(OFFSET(0x1665520, 1530), &TESFile_CK::hk_WriteTESInfo);// TESFile::WriteTESInfo
 
 		if (TESFile_CK::AllowSaveESM)
 		{
 			// Also allow non-game ESMs to be set as "Active File"
-			XUtil::DetourCall(OFFSET(0x13E2D37, 1530), &TESFile_CK::IsActiveFileBlacklist);
-			XUtil::PatchMemoryNop(OFFSET(0x163CA2E, 1530), 2);
+			XUtil::DetourCall(OFFSET(0x13E2D37, 1530), &TESFile_CK::IsActiveFileBlacklist);// Active file blacklist check
+			XUtil::PatchMemoryNop(OFFSET(0x163CA2E, 1530), 2);// IsMaster() check
 
 			// Disable: "File '%s' is a master file or is in use.\n\nPlease select another file to save to."
 			const char *newFormat = "File '%s' is in use.\n\nPlease select another file to save to.";
 
-			XUtil::PatchMemoryNop(OFFSET(0x164020A, 1530), 12);
-			XUtil::PatchMemory(OFFSET(0x30B9090, 1530), (uint8_t *)newFormat, strlen(newFormat) + 1);
+			XUtil::PatchMemoryNop(OFFSET(0x164020A, 1530), 12);// Length check for the original string
+			XUtil::PatchMemory(OFFSET(0x30B9090, 1530), (uint8_t *)newFormat, strlen(newFormat) + 1);// Format string
 
-			XUtil::DetourJump(OFFSET(0x1482DA0, 1530), &OpenPluginSaveDialog);
+			XUtil::DetourJump(OFFSET(0x1482DA0, 1530), &OpenPluginSaveDialog);// Save dialog opener
 		}
 
 		if (TESFile_CK::AllowMasterESP)
@@ -378,7 +379,7 @@ void Patch_TESVCreationKit()
 
 	if (g_INI.GetBoolean("CreationKit", "AllowMultipleMasters", false))
 	{
-		XUtil::PatchMemory(OFFSET(0x163CD7A, 1530), { 0xE9, 0xBA, 0x00, 0x00, 0x00, 0x90 });
+		XUtil::PatchMemory(OFFSET(0x163CD7A, 1530), { 0xE9, 0xBA, 0x00, 0x00, 0x00, 0x90 });// Jump over the master count check
 	}
 
 	//
@@ -386,7 +387,7 @@ void Patch_TESVCreationKit()
 	//
 	if (g_INI.GetBoolean("CreationKit", "SkipTopicInfoValidation", false))
 	{
-		XUtil::PatchMemory(OFFSET(0x19A83C0, 1530), { 0xC3 });
+		XUtil::PatchMemory(OFFSET(0x19A83C0, 1530), { 0xC3 });// Validation function
 	}
 
 	//
@@ -394,7 +395,7 @@ void Patch_TESVCreationKit()
 	//
 	if (g_INI.GetBoolean("CreationKit", "DisableAssertions", false))
 	{
-		XUtil::PatchMemoryNop(OFFSET(0x243D9FE, 1530), 5);
+		XUtil::PatchMemoryNop(OFFSET(0x243D9FE, 1530), 5);// MessageBoxA call
 	}
 
 	//
@@ -402,7 +403,7 @@ void Patch_TESVCreationKit()
 	//
 	if (g_INI.GetBoolean("CreationKit", "RenderWindow60FPS", false))
 	{
-		XUtil::PatchMemory(OFFSET(0x1306978, 1530), { 0x01 });
+		XUtil::PatchMemory(OFFSET(0x1306978, 1530), { 0x01 });// Timer period (16ms -> 1ms)
 	}
 
 	//
@@ -410,7 +411,7 @@ void Patch_TESVCreationKit()
 	//
 	if (g_INI.GetBoolean("CreationKit", "EnableStateParentWorkaround", false))
 	{
-		XUtil::DetourCall(OFFSET(0x135CDD3, 1530), &hk_call_14135CDD3);
+		XUtil::DetourCall(OFFSET(0x135CDD3, 1530), &hk_call_14135CDD3);// Child selection call
 	}
 
 	//
@@ -454,10 +455,10 @@ void Patch_TESVCreationKit()
 	//
 	// Re-enable fog rendering in the Render Window by forcing post-process effects (SAO/SAOComposite/SAOFog)
 	//
-	XUtil::DetourCall(OFFSET(0x13CDC32, 1530), &hk_sub_141032ED7);
-	XUtil::DetourCall(OFFSET(0x13CDEDF, 1530), &hk_sub_141032ED7);
-	XUtil::DetourCall(OFFSET(0x13CE164, 1530), &hk_sub_141032ED7);
-	XUtil::DetourCall(OFFSET(0x13CE36D, 1530), &hk_sub_141032ED7);
+	XUtil::DetourCall(OFFSET(0x13CDC32, 1530), &hk_sub_141032ED7);// Draw call sites in the render window
+	XUtil::DetourCall(OFFSET(0x13CDEDF, 1530), &hk_sub_141032ED7);// ^
+	XUtil::DetourCall(OFFSET(0x13CE164, 1530), &hk_sub_141032ED7);// ^
+	XUtil::DetourCall(OFFSET(0x13CE36D, 1530), &hk_sub_141032ED7);// ^
 
 	XUtil::PatchMemoryNop(OFFSET(0x2E2EFAF, 1530), 4);		// Pointer always null
 	XUtil::PatchMemoryNop(OFFSET(0x2E2F003, 1530), 99);		// Pointer always null
@@ -476,23 +477,23 @@ void Patch_TESVCreationKit()
 	//
 	// Fix crash while trying to upload BNet mods with existing archives
 	//
-	XUtil::DetourJump(OFFSET(0x12BE530, 1530), &IsBSAVersionCurrent);
+	XUtil::DetourJump(OFFSET(0x12BE530, 1530), &IsBSAVersionCurrent);// BSA version check
 
 	//
 	// Kill broken destructors causing crashes on exit
 	//
-	XUtil::DetourCall(OFFSET(0x13F3370, 1530), &QuitHandler);
-	XUtil::DetourCall(OFFSET(0x2E54B7E, 1530), &QuitHandler);
-	XUtil::DetourCall(OFFSET(0x2E54B88, 1530), &QuitHandler);
+	XUtil::DetourCall(OFFSET(0x13F3370, 1530), &QuitHandler);// Broken destructor call site
+	XUtil::DetourCall(OFFSET(0x2E54B7E, 1530), &QuitHandler);// ^
+	XUtil::DetourCall(OFFSET(0x2E54B88, 1530), &QuitHandler);// ^
 
 	//
 	// Fix crash when loading new CC ESLs as master files. Update 1.5.73 automatically parses the Skyrim.CCC file.
 	//
 	if (Offsets::CanResolve(0x2E44890, 1530))
 	{
-		XUtil::DetourJump(OFFSET(0x2E44890, 1530), &BSGameDataSystemUtility__GetCCFileCount);
-		XUtil::DetourJump(OFFSET(0x2E44920, 1530), &BSGameDataSystemUtility__GetCCFile);
-		XUtil::DetourJump(OFFSET(0x2E448A0, 1530), &BSGameDataSystemUtility__IsCCFile);
+		XUtil::DetourJump(OFFSET(0x2E44890, 1530), &BSGameDataSystemUtility__GetCCFileCount);// GetCCFileCount
+		XUtil::DetourJump(OFFSET(0x2E44920, 1530), &BSGameDataSystemUtility__GetCCFile);// GetCCFile
+		XUtil::DetourJump(OFFSET(0x2E448A0, 1530), &BSGameDataSystemUtility__IsCCFile);// IsCCFile
 	}
 
 	//
@@ -508,14 +509,14 @@ void Patch_TESVCreationKit()
 	// - The Object Palette window "Conform to slope" option causing broken object angles on placement. SE changed data
 	// layouts and geometry vertex data may not include normals.
 	//
-	Detours::X64::DetourClassVTable(OFFSET(0x345ECD0, 1530), &BSShaderResourceManager_CK::FindIntersectionsTriShapeFastPath, 34);
+	Detours::X64::DetourClassVTable(OFFSET(0x345ECD0, 1530), &BSShaderResourceManager_CK::FindIntersectionsTriShapeFastPath, 34);// vtable entry 34: FindIntersectionsTriShape
 
 	//
 	// Fix the "Cell View" object list current selection not being synced with the render window
 	//
-	XUtil::DetourJump(OFFSET(0x13BB650, 1530), &EditorUI::ListViewSelectItem);
-	XUtil::DetourJump(OFFSET(0x13BB590, 1530), &EditorUI::ListViewFindAndSelectItem);
-	XUtil::DetourJump(OFFSET(0x13BB720, 1530), &EditorUI::ListViewDeselectItem);
+	XUtil::DetourJump(OFFSET(0x13BB650, 1530), &EditorUI::ListViewSelectItem);// ListViewSelectItem
+	XUtil::DetourJump(OFFSET(0x13BB590, 1530), &EditorUI::ListViewFindAndSelectItem);// ListViewFindAndSelectItem
+	XUtil::DetourJump(OFFSET(0x13BB720, 1530), &EditorUI::ListViewDeselectItem);// ListViewDeselectItem
 
 	//
 	// Fix TESModelTextureSwap being incorrectly loaded (Record typo: 'MODS' -> 'MO5S')
@@ -532,26 +533,26 @@ void Patch_TESVCreationKit()
 	//
 	// Fix for crash (recursive sorting function stack overflow) when saving certain ESP files (i.e 3DNPC.esp)
 	//
-	XUtil::DetourJump(OFFSET(0x1651590, 1530), &ArrayQuickSortRecursive<class TESForm_CK *>);
+	XUtil::DetourJump(OFFSET(0x1651590, 1530), &ArrayQuickSortRecursive<class TESForm_CK *>);// Recursive sort function
 
 	//
 	// Fix for incorrect NavMesh assertion while saving certain ESP files (i.e 3DNPC.esp). Fixed in 1.5.73.
 	//
 	if (Offsets::CanResolve(0x159EB48, 1530))
 	{
-		XUtil::DetourCall(OFFSET(0x159EB48, 1530), &hk_sub_141047AB2);
+		XUtil::DetourCall(OFFSET(0x159EB48, 1530), &hk_sub_141047AB2);// Form id truncation call
 	}
 
 	//
 	// Fix for incorrect pointer truncate assertion while saving certain conditions (i.e 3DNPC.esp). TESParameters/CTDA.
 	//
-	XUtil::DetourCall(OFFSET(0x158589F, 1530), &hk_call_14158589F);
+	XUtil::DetourCall(OFFSET(0x158589F, 1530), &hk_call_14158589F);// Pointer truncation call
 
 	//
 	// Fix for crash on null BGSPerkRankArray form ids and perk ranks being reset to 1 on save (i.e DianaVampire2017Asherz.esp)
 	//
-	XUtil::DetourJump(OFFSET(0x168DF70, 1530), &InitItemPerkRankDataVisitor);
-	XUtil::DetourCall(OFFSET(0x168D1CA, 1530), &PerkRankData__LoadFrom);
+	XUtil::DetourJump(OFFSET(0x168DF70, 1530), &InitItemPerkRankDataVisitor);// Perk rank init visitor
+	XUtil::DetourCall(OFFSET(0x168D1CA, 1530), &PerkRankData__LoadFrom);// PerkRankData::LoadFrom
 
 	//
 	// Fix use-after-free with a NavMeshInfoMap inserted in the altered forms list during a virtual destructor call. NavMeshInfoMap::Clear.
@@ -561,25 +562,25 @@ void Patch_TESVCreationKit()
 	//
 	// Fix crash when using more than 16 NPC face tint masks during FaceGen
 	//
-	XUtil::PatchMemory(OFFSET(0x1D3B350, 1530), { 0x48, 0x8B, 0x4C, 0x24, 0x68, 0xE8, 0xCB, 0xFF, 0xFF, 0xFF, 0xE9, 0x7D, 0x01, 0x00, 0x00 });
-	XUtil::DetourCall(OFFSET(0x1D3B355, 1530), &FaceGenOverflowWarning);
+	XUtil::PatchMemory(OFFSET(0x1D3B350, 1530), { 0x48, 0x8B, 0x4C, 0x24, 0x68, 0xE8, 0xCB, 0xFF, 0xFF, 0xFF, 0xE9, 0x7D, 0x01, 0x00, 0x00 });// Redirect to overflow check
+	XUtil::DetourCall(OFFSET(0x1D3B355, 1530), &FaceGenOverflowWarning);// Warning call
 
 	//
 	// Fix crash when Unicode string conversion fails with bethesda.net http responses
 	//
-	XUtil::DetourJump(OFFSET(0x2B37750, 1530), &BNetConvertUnicodeString);
+	XUtil::DetourJump(OFFSET(0x2B37750, 1530), &BNetConvertUnicodeString);// Unicode conversion
 
 	//
 	// Fix for "Water Type" window options not updating water in the "Render Window" preview
 	//
-	XUtil::DetourCall(OFFSET(0x1C68FA6, 1530), &hk_call_141C68FA6);
-	XUtil::PatchMemoryNop(OFFSET(0x1C68F93, 1530), 2);
-	XUtil::PatchMemory(OFFSET(0x1C62AD8, 1530), { 0xEB });
+	XUtil::DetourCall(OFFSET(0x1C68FA6, 1530), &hk_call_141C68FA6);// Water update call
+	XUtil::PatchMemoryNop(OFFSET(0x1C68F93, 1530), 2);// Original update call
+	XUtil::PatchMemory(OFFSET(0x1C62AD8, 1530), { 0xEB });// Skip early-out
 
 	//
 	// Fix for crash when duplicating worldspaces
 	//
-	XUtil::DetourCall(OFFSET(0x1C26F3A, 1530), &hk_call_141C26F3A);
+	XUtil::DetourCall(OFFSET(0x1C26F3A, 1530), &hk_call_141C26F3A);// Null check wrapper
 
 	//
 	// Fix for broken terrain edit dialog undo functionality (Incorrectly removing elements from a linked list, still contains a memory leak)
@@ -594,7 +595,7 @@ void Patch_TESVCreationKit()
 	//
 	// This hook also fixes broken graph layout where every topic would draw on top of the other.
 	//
-	XUtil::DetourCall(OFFSET(0x17E42BF, 1530), &hk_call_1417E42BF);
+	XUtil::DetourCall(OFFSET(0x17E42BF, 1530), &hk_call_1417E42BF);// FlowChartX VARIANT call
 
 	//
 	// Fix for crash (invalid parameter termination) when the "Unable to find variable" warning would exceed the buffer size
@@ -604,16 +605,16 @@ void Patch_TESVCreationKit()
 	//
 	// Replace direct crash with an assertion when an incompatible texture format is used in the renderer
 	//
-	XUtil::DetourCall(OFFSET(0x2D0CCBF, 1530), &DirectX__LoadFromDDSFile);
+	XUtil::DetourCall(OFFSET(0x2D0CCBF, 1530), &DirectX__LoadFromDDSFile);// DDS load call
 
 	//
 	// Fix for crash when trying to use "Test Radius" on a reference's "3D Data" dialog tab. This code wasn't correctly ported to
 	// BSGeometry from NiGeometry during the LE->SSE transition. Flags & materials need to be fixed as a result.
 	//
-	XUtil::DetourCall(OFFSET(0x1C410A1, 1530), &hk_call_141C410A1);
-	XUtil::DetourCall(OFFSET(0x1C41122, 1530), &hk_call_141C410A1);
-	XUtil::PatchMemory(OFFSET(0x1C41094, 1530), { 0x48, 0x8B, 0xC1, 0x90, 0x90 });
-	XUtil::PatchMemory(OFFSET(0x1C41115, 1530), { 0x48, 0x8B, 0xC1, 0x90, 0x90 });
+	XUtil::DetourCall(OFFSET(0x1C410A1, 1530), &hk_call_141C410A1);// 3D data init call sites
+	XUtil::DetourCall(OFFSET(0x1C41122, 1530), &hk_call_141C410A1);// ^
+	XUtil::PatchMemory(OFFSET(0x1C41094, 1530), { 0x48, 0x8B, 0xC1, 0x90, 0x90 });// Fix broken rcx restore
+	XUtil::PatchMemory(OFFSET(0x1C41115, 1530), { 0x48, 0x8B, 0xC1, 0x90, 0x90 });// ^
 
 	//
 	// Fix for "File in use" UI hang after hitting cancel. It tries to use the main window handle as a parent, but it's suspended
@@ -627,14 +628,14 @@ void Patch_TESVCreationKit()
 	//
 	XUtil::PatchMemoryNop(OFFSET(0x1B04201, 1530), 98);
 	XUtil::PatchMemoryNop(OFFSET(0x1B042C1, 1530), 7);
-	XUtil::DetourJump(OFFSET(0x1B08540, 1530), &TESObjectWEAP__Data__ConvertCriticalData);
-	XUtil::DetourCall(OFFSET(0x1B037B2, 1530), &TESObjectWEAP__Data__LoadCriticalData);
+	XUtil::DetourJump(OFFSET(0x1B08540, 1530), &TESObjectWEAP__Data__ConvertCriticalData);// CRDT conversion
+	XUtil::DetourCall(OFFSET(0x1B037B2, 1530), &TESObjectWEAP__Data__LoadCriticalData);// CRDT load call
 
 	//
 	// Fix for "Could not select actor value X in LoadDialog for BGSEntryPointFunctionDataTwoValue." Use the editor id instead of perk
 	// name for the Perk Entry dialog selection.
 	//
-	XUtil::DetourCall(OFFSET(0x17F4A04, 1530), &hk_call_1417F4A04);
+	XUtil::DetourCall(OFFSET(0x17F4A04, 1530), &hk_call_1417F4A04);// Actor value name lookup
 
 	//
 	// Fix for crash after erasing an iterator and dereferencing it in "InventoryChanges" code
@@ -656,7 +657,7 @@ void Patch_TESVCreationKit()
 		}
 	} static inventoryHookInstance;
 
-	XUtil::DetourJump(OFFSET(0x1776B14, 1530), (uintptr_t)inventoryHookInstance.getCode());
+	XUtil::DetourJump(OFFSET(0x1776B14, 1530), (uintptr_t)inventoryHookInstance.getCode());// Iterator erase call
 
 	//
 	// Fix for crash when editing a spell effect with a large (>= 1'000'000'000) duration. WARNING: Stack padding allows the buffer
@@ -668,8 +669,8 @@ void Patch_TESVCreationKit()
 	//
 	// Increase the maximum navmesh autogeneration cell limit to 100,000 and prevent spamming UI updates (0.01% -> 1.00%)
 	//
-	XUtil::PatchMemory(OFFSET(0x202F0B6, 1530), { 0xA0, 0x86, 0x01, 0x00 });
-	XUtil::DetourCall(OFFSET(0x202E0E8, 1530), &hk_call_14202E0E8);
+	XUtil::PatchMemory(OFFSET(0x202F0B6, 1530), { 0xA0, 0x86, 0x01, 0x00 });// Cell limit (0x2710 -> 0x186A0)
+	XUtil::DetourCall(OFFSET(0x202E0E8, 1530), &hk_call_14202E0E8);// Progress update divisor
 
 	//
 	// Fix for crash when using "Move to topic" in a quest dialogue view. Any unresolved/unused Topic actions default to "Unknown action",
@@ -696,38 +697,38 @@ void Patch_TESVCreationKit()
 	//
 	// Fix for the "Object Palette" preview window not working. Window render state has to be set to '2'.
 	//
-	XUtil::DetourCall(OFFSET(0x12DD706, 1530), &hk_call_1412DD706);
+	XUtil::DetourCall(OFFSET(0x12DD706, 1530), &hk_call_1412DD706);// Preview window init call
 
 	//
 	// Fix for crash when cell references are added/removed during initialization, similar to the broken iterator in InventoryChanges
 	//
-	XUtil::DetourJump(OFFSET(0x1BBF220, 1530), &sub_141BBF220);
-	XUtil::DetourJump(OFFSET(0x1BBF320, 1530), &sub_141BBF320);
+	XUtil::DetourJump(OFFSET(0x1BBF220, 1530), &sub_141BBF220);// Cell ref init function 1
+	XUtil::DetourJump(OFFSET(0x1BBF320, 1530), &sub_141BBF320);// Cell ref init function 2
 
 	//
 	// Fix for memory leak when opening many preview windows or resizing them. D3D11 render targets are recreated each time, but the old ones
 	// were never released.
 	//
-	XUtil::DetourJump(OFFSET(0x2D06B10, 1530), &BSGraphicsRenderTargetManager_CK::CreateRenderTarget);
-	XUtil::DetourJump(OFFSET(0x2D06BB0, 1530), &BSGraphicsRenderTargetManager_CK::CreateDepthStencil);
-	XUtil::DetourJump(OFFSET(0x2D06C30, 1530), &BSGraphicsRenderTargetManager_CK::CreateCubemapRenderTarget);
+	XUtil::DetourJump(OFFSET(0x2D06B10, 1530), &BSGraphicsRenderTargetManager_CK::CreateRenderTarget);// CreateRenderTarget
+	XUtil::DetourJump(OFFSET(0x2D06BB0, 1530), &BSGraphicsRenderTargetManager_CK::CreateDepthStencil);// CreateDepthStencil
+	XUtil::DetourJump(OFFSET(0x2D06C30, 1530), &BSGraphicsRenderTargetManager_CK::CreateCubemapRenderTarget);// CreateCubemapRenderTarget
 
 	//
 	// Fix for crash after the "Multiple masters selected for load" dialog is shown. Missing null pointer check in Sky::UpdateAurora.
 	//
-	XUtil::DetourCall(OFFSET(0x1CE8269, 1530), &hk_call_141CE8269);
+	XUtil::DetourCall(OFFSET(0x1CE8269, 1530), &hk_call_141CE8269);// UpdateAurora call
 
 	//
 	// Fix for crash when duplicating a form with an empty editor id. Integer underflow when string length is 0. TESForm::MakeUniqueEditorID.
 	//
-	XUtil::DetourCall(OFFSET(0x16B849E, 1530), &hk_call_1416B849E);
-	XUtil::PatchMemoryNop(OFFSET(0x16B84A3, 1530), 1);
+	XUtil::DetourCall(OFFSET(0x16B849E, 1530), &hk_call_1416B849E);// Editor id lookup call
+	XUtil::PatchMemoryNop(OFFSET(0x16B84A3, 1530), 1);// Redundant length check
 
 	//
 	// Fix for the "Data" window not listing plugins according to the user's load order. The CK tries to find plugins.txt in the executable
 	// directory instead of %localappdata%.
 	//
-	XUtil::DetourJump(OFFSET(0x27B1720, 1530), &BSUtilities__SetLocalAppDataPath);
+	XUtil::DetourJump(OFFSET(0x27B1720, 1530), &BSUtilities__SetLocalAppDataPath);// plugins.txt path init
 
 	//
 	// Fix for the "Actor Flags" or "Actor Behavior" dialogs not showing their column headers. wParam was swapped to lParam for an unknown
@@ -739,31 +740,31 @@ void Patch_TESVCreationKit()
 	// Fix for water not rendering correctly while using the orthographic (top-down) camera view. SSE camera scaling changes cause
 	// weird behavior with water shaders.
 	//
-	XUtil::DetourCall(OFFSET(0x130F9E8, 1530), &hk_call_14130F9E8);
+	XUtil::DetourCall(OFFSET(0x130F9E8, 1530), &hk_call_14130F9E8);// Camera scaling init
 
 	//
 	// Fix for crash when too much geometry is present in the scene (usually with navmesh). The CK runs out of render pass cache entries.
 	// Dynamically allocate them instead.
 	//
-	XUtil::DetourJump(OFFSET(0x2DB3840, 1530), &BSRenderPass_CK::InitSDM);
-	XUtil::DetourJump(OFFSET(0x2DB3A10, 1530), &BSRenderPass_CK::KillSDM);
-	XUtil::DetourJump(OFFSET(0x2DB3610, 1530), &BSRenderPass_CK::AllocatePass);
-	XUtil::DetourJump(OFFSET(0x2DB3750, 1530), &BSRenderPass_CK::DeallocatePass);
+	XUtil::DetourJump(OFFSET(0x2DB3840, 1530), &BSRenderPass_CK::InitSDM);// BSRenderPass::InitSDM
+	XUtil::DetourJump(OFFSET(0x2DB3A10, 1530), &BSRenderPass_CK::KillSDM);// BSRenderPass::KillSDM
+	XUtil::DetourJump(OFFSET(0x2DB3610, 1530), &BSRenderPass_CK::AllocatePass);// BSRenderPass::AllocatePass
+	XUtil::DetourJump(OFFSET(0x2DB3750, 1530), &BSRenderPass_CK::DeallocatePass);// BSRenderPass::DeallocatePass
 	
 	//
 	// Fix for crash when tab control buttons are deleted. Uninitialized TCITEMA structure variables.
 	//
-	XUtil::DetourJump(OFFSET(0x13BC5E0, 1530), &EditorUI::TabControlDeleteItem);
+	XUtil::DetourJump(OFFSET(0x13BC5E0, 1530), &EditorUI::TabControlDeleteItem);// TabControlDeleteItem
 
 	//
 	// Fix for crash when saving a plugin with an empty single track file path in a Music Track form. Null pointer dereference.
 	//
-	XUtil::DetourCall(OFFSET(0x1A0808C, 1530), &hk_call_141A0808C);
+	XUtil::DetourCall(OFFSET(0x1A0808C, 1530), &hk_call_141A0808C);// strlen call
 
 	//
 	// Fix for the "Class" edit dialog not filling in the "Training" checkbox. Also hide the unused "Recharge" option.
 	//
-	Detours::X64::DetourClassVTable(OFFSET(0x30F0418, 1530), &TESClass__InitializeEditDialog, 86);
+	Detours::X64::DetourClassVTable(OFFSET(0x30F0418, 1530), &TESClass__InitializeEditDialog, 86);// vtable entry 86: InitializeEditDialog
 
 	//
 	// Fix for the "Race" dialog not saving "Specials" if the list box was empty and a new spell was added. Inverted comparison logic.
@@ -773,12 +774,12 @@ void Patch_TESVCreationKit()
 	//
 	// Print a warning when a cloned NiCollisionObject has no name specified in its NIF file. This comes from malformed/ported game assets.
 	//
-	XUtil::DetourCall(OFFSET(0x267B359, 1530), &hk_call_14267B359);
+	XUtil::DetourCall(OFFSET(0x267B359, 1530), &hk_call_14267B359);// NiNode clone call
 
 	//
 	// Assert if D3D11 FL11 features are not supported
 	//
-	XUtil::DetourCall(OFFSET(0x2D12196, 1530), &hk_call_142D12196);
+	XUtil::DetourCall(OFFSET(0x2D12196, 1530), &hk_call_142D12196);// Renderer init failure
 
 	//
 	// Fix for a memory leak in BSShadowLight::ClearShadowMapData after opening "Actor" dialogs (~500kb per instance). The code loops over
@@ -790,7 +791,7 @@ void Patch_TESVCreationKit()
 	//
 	// Allow the "PlayerKnows" conditional function to accept enchantments as a function parameter
 	//
-	XUtil::DetourJump(OFFSET(0x1481390, 1530), &hk_sub_141481390);
+	XUtil::DetourJump(OFFSET(0x1481390, 1530), &hk_sub_141481390);// Function parameter list init
 
 	//
 	// Fix for the "Dialogue Branch" dialog showing corrupted starting topic strings. The address of a variable is provided instead of a string
@@ -801,7 +802,7 @@ void Patch_TESVCreationKit()
 	//
 	// Fix for the "Bright Light Color" option having incorrect colors in the preferences window. The blue and green channels are swapped.
 	//
-	XUtil::DetourCall(OFFSET(0x1434458, 1530), &hk_call_141434458);
+	XUtil::DetourCall(OFFSET(0x1434458, 1530), &hk_call_141434458);// Color set call
 
 	//
 	// Fix for crash when plugins.txt is present in the game root folder. Buffer overflow in ArchiveManager::OpenMasterArchives when appending
@@ -812,19 +813,19 @@ void Patch_TESVCreationKit()
 	//
 	// Assert when a NiSkinInstance is missing a skeleton root node in NIF files
 	//
-	Detours::X64::DetourClassVTable(OFFSET(0x334FBC0, 1530), &NiSkinInstance__LinkObject, 25);
-	Detours::X64::DetourClassVTable(OFFSET(0x334FD50, 1530), &NiSkinInstance__LinkObject, 25);
+	Detours::X64::DetourClassVTable(OFFSET(0x334FBC0, 1530), &NiSkinInstance__LinkObject, 25);// vtable entry 25: LinkObject
+	Detours::X64::DetourClassVTable(OFFSET(0x334FD50, 1530), &NiSkinInstance__LinkObject, 25);// ^
 
 	//
 	// FlowChartX needs to be registered as a COM server dll (DllRegisterServer), but it never tells you that administrator permissions are required
 	//
-	XUtil::DetourCall(OFFSET(0x1299CF5, 1530), &hk_call_141299CF5);
+	XUtil::DetourCall(OFFSET(0x1299CF5, 1530), &hk_call_141299CF5);// Error message call
 
 	//
 	// Fix for crash when MakeXYZCircles passes an invalid line count to BSShaderResourceManager::CreateLineShape. BGSPrimitiveSphere only creates
 	// these debug marker circles in the editor.
 	//
-	XUtil::DetourCall(OFFSET(0x27D1EC0, 1530), &hk_call_1427D0AC0);
+	XUtil::DetourCall(OFFSET(0x27D1EC0, 1530), &hk_call_1427D0AC0);// CreateLineShape call
 
 	//
 	// Fix for crash when BSLightingShader::SetupMaterial(MULTIINDEXTRISHAPESNOW) incorrectly casts a BSLightingShaderMaterial to
@@ -852,8 +853,8 @@ void Patch_TESVCreationKit()
 	//
 	// Fix for crash when selecting more than 64 races in the armor addon dialog. A for loop reads past the end of a stack-allocated buffer.
 	//
-	XUtil::PatchMemoryNop(OFFSET(0x1AE5A38, 1530), 231);
-	XUtil::DetourJump(OFFSET(0x0FDE26F, 1530), &hk_jmp_140FD722E);
+	XUtil::PatchMemoryNop(OFFSET(0x1AE5A38, 1530), 231);// Broken race loop
+	XUtil::DetourJump(OFFSET(0x0FDE26F, 1530), &hk_jmp_140FD722E);// List box selection handler
 
 	//
 	// Plugin loading optimizations:
@@ -870,17 +871,17 @@ void Patch_TESVCreationKit()
 
 	// Utilize SSE4.1 instructions if available
 	if ((cpuinfo[2] & (1 << 19)) != 0)
-		XUtil::DetourJump(OFFSET(0x14974E0, 1530), &sub_1414974E0_SSE41);
+		XUtil::DetourJump(OFFSET(0x14974E0, 1530), &sub_1414974E0_SSE41);// Array search (SSE4.1)
 	else
-		XUtil::DetourJump(OFFSET(0x14974E0, 1530), &sub_1414974E0);
+		XUtil::DetourJump(OFFSET(0x14974E0, 1530), &sub_1414974E0);// Array search
 
-	XUtil::DetourJump(OFFSET(0x15D5640, 1530), &sub_1415D5640);
-	XUtil::PatchMemory(OFFSET(0x163D56E, 1530), { 0xB9, 0x90, 0x01, 0x00, 0x00, 0x90 });
-	XUtil::DetourCall(OFFSET(0x1640FF3, 1530), &UpdateLoadProgressBar);
-	XUtil::DetourCall(OFFSET(0x166BB1E, 1530), &hk_inflateInit);
-	XUtil::DetourCall(OFFSET(0x166BBB9, 1530), &hk_inflate);
-	XUtil::DetourJump(OFFSET(0x2647AC0, 1530), &BSSystemDir__NextEntry);
-	XUtil::DetourJump(OFFSET(0x2676020, 1530), &BSResource__LooseFileLocation__FileExists);
+	XUtil::DetourJump(OFFSET(0x15D5640, 1530), &sub_1415D5640);// Linked list search
+	XUtil::PatchMemory(OFFSET(0x163D56E, 1530), { 0xB9, 0x90, 0x01, 0x00, 0x00, 0x90 });// Progress update count (400)
+	XUtil::DetourCall(OFFSET(0x1640FF3, 1530), &UpdateLoadProgressBar);// Progress update call
+	XUtil::DetourCall(OFFSET(0x166BB1E, 1530), &hk_inflateInit);// zlib inflateInit
+	XUtil::DetourCall(OFFSET(0x166BBB9, 1530), &hk_inflate);// zlib inflate
+	XUtil::DetourJump(OFFSET(0x2647AC0, 1530), &BSSystemDir__NextEntry);// BSSystemDir::NextEntry
+	XUtil::DetourJump(OFFSET(0x2676020, 1530), &BSResource__LooseFileLocation__FileExists);// FileExists
 
 	//
 	// Experimental. Must be run last to avoid interfering with other hooks and patches.

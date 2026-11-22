@@ -25,7 +25,7 @@ public:
 
 	static TESWaterRoot *Singleton()
 	{
-		return ((TESWaterRoot *(__fastcall *)())OFFSET(0x130E050, 1530))();
+		return ((TESWaterRoot *(__fastcall *)())OFFSET(0x130E050, 1530))();// TESWaterRoot singleton
 	}
 };
 static_assert_offset(TESWaterRoot, m_WaterObjects, 0x28);

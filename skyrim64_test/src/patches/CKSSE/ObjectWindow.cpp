@@ -52,7 +52,7 @@ namespace ObjectWindow
 	void UpdateTreeView(void *Thisptr, HWND ControlHandle)
 	{
 		SendMessage(ControlHandle, WM_SETREDRAW, FALSE, 0);
-		((void(__fastcall *)(void *, HWND))OFFSET(0x12D8710, 1530))(Thisptr, ControlHandle);
+		((void(__fastcall *)(void *, HWND))OFFSET(0x12D8710, 1530))(Thisptr, ControlHandle);// Original update
 		SendMessage(ControlHandle, WM_SETREDRAW, TRUE, 0);
 		RedrawWindow(ControlHandle, nullptr, nullptr, RDW_ERASE | RDW_INVALIDATE | RDW_NOCHILDREN);
 	}

@@ -446,7 +446,7 @@ namespace EditorUI
 			} while (t = strtok_s(nullptr, "+", &context));
 		}
 
-		((decltype(&RegisterHotkeyFunction))OFFSET(0x12FCB70, 1530))(Thisptr, Callback, HotkeyFunction, DisplayText, VirtualKey, Alt, Ctrl, Shift);
+		((decltype(&RegisterHotkeyFunction))OFFSET(0x12FCB70, 1530))(Thisptr, Callback, HotkeyFunction, DisplayText, VirtualKey, Alt, Ctrl, Shift);// Original registration
 	}
 
 	void ResetUIDefer()
