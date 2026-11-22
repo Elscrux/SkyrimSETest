@@ -5,6 +5,7 @@
 #include "EditorUI.h"
 #include "LogWindow.h"
 #include "TESForm_CK.h"
+#include "Headless.h"
 #include "../../typeinfo/hk_rtti.h"
 #include "../../typeinfo/ms_rtti.h"
 
@@ -79,7 +80,26 @@ namespace MainWindow
 				CheckMenuItem(GetMenu(Hwnd), UI_EDITOR_TOGGLEFOG, *reinterpret_cast<bool *>(OFFSET(0x4F05728, 1530)) ? MF_CHECKED : MF_UNCHECKED);
 
 				CreateExtensionMenu(Hwnd, createInfo->hMenu);
+
+				Headless::OnMainWindowCreated(Hwnd);
+
 				return status;
+			}
+		}
+		else if (Message == Headless::WM_HEADLESS_HIDE && Hwnd == GetWindow())
+		{
+			if (Headless::Enabled)
+			{
+				Headless::HideMainWindow(Hwnd);
+				return 0;
+			}
+		}
+		else if (Message == Headless::WM_HEADLESS_RETRY_DATA && Hwnd == GetWindow())
+		{
+			if (Headless::Enabled)
+			{
+				Headless::RetryOpenDataDialog(Hwnd);
+				return 0;
 			}
 		}
 		else if (Message == WM_SIZE && Hwnd == GetWindow())

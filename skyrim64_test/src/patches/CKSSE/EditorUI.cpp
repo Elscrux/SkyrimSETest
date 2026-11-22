@@ -3,6 +3,7 @@
 #include "EditorUIDarkMode.h"
 #include "MainWindow.h"
 #include "LogWindow.h"
+#include "Headless.h"
 
 #pragma comment(lib, "comctl32.lib")
 
@@ -60,7 +61,25 @@ namespace EditorUI
 			break;
 		}
 
-		return CreateDialogParamA(hInstance, lpTemplateName, hWndParent, DialogFuncOverride, dwInitParam);
+		const HWND created = CreateDialogParamA(hInstance, lpTemplateName, hWndParent, DialogFuncOverride, dwInitParam);
+
+		// Headless: hide the tool windows (Object Window, Cell View, Render Window)
+		// so the user can't hover/focus them - their input perturbs CK's UI state
+		// during the automated load. The render window is created through a
+		// different path, so also sweep any remaining visible top-level windows
+		// owned by the main window from the hide worker thread.
+		if (Headless::Enabled && Headless::HideToolWindows)
+		{
+			const uintptr_t templateId = reinterpret_cast<uintptr_t>(lpTemplateName);
+
+			if (templateId == 0x7A || templateId == 0xAF)
+			{
+				ShowWindow(created, SW_HIDE);
+				LogWindow::Log("[Headless] Hid tool window (template=0x%llX, hwnd=%p).", templateId, created);
+			}
+		}
+
+		return created;
 	}
 
 	INT_PTR WINAPI hk_DialogBoxParamA(HINSTANCE hInstance, LPCSTR lpTemplateName, HWND hWndParent, DLGPROC lpDialogFunc, LPARAM dwInitParam)
@@ -69,8 +88,10 @@ namespace EditorUI
 		ThreadDialogData.DialogFunc = lpDialogFunc;
 		ThreadDialogData.IsDialog = true;
 
+		const uintptr_t templateId = reinterpret_cast<uintptr_t>(lpTemplateName);
+
 		// Override certain default dialogs to use this DLL's resources
-		switch (reinterpret_cast<uintptr_t>(lpTemplateName))
+		switch (templateId)
 		{
 		case 0x7A:// "Object Window"
 		case 0x8D:// "Reference"
@@ -81,7 +102,20 @@ namespace EditorUI
 			break;
 		}
 
-		return DialogBoxParamA(hInstance, lpTemplateName, hWndParent, DialogFuncOverride, dwInitParam);
+		const INT_PTR result = DialogBoxParamA(hInstance, lpTemplateName, hWndParent, DialogFuncOverride, dwInitParam);
+
+		// The modal "loading files" progress dialog closing means the plugin load finished
+		if (Headless::Enabled && templateId == 0xCA6)
+		{
+			LogWindow::Log("[Headless] Load dialog closed (result=%lld). Load complete.", result);
+			Headless::OnLoadCompleted();
+		}
+		else if (Headless::Enabled && Headless::SaveTriggered)
+		{
+			LogWindow::Log("[Headless] Save-phase dialog 0x%llX closed (result=%lld).", templateId, result);
+		}
+
+		return result;
 	}
 
 	BOOL WINAPI hk_EndDialog(HWND hDlg, INT_PTR nResult)

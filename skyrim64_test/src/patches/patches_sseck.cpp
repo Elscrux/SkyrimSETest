@@ -9,6 +9,7 @@
 #include "TES/NiMain/NiRTTI.h"
 #include "CKSSE/Experimental.h"
 #include "CKSSE/Editor.h"
+#include "CKSSE/Headless.h"
 #include "CKSSE/TESFile_CK.h"
 #include "CKSSE/TESForm_CK.h"
 #include "CKSSE/NavMesh.h"
@@ -98,11 +99,16 @@ void Patch_TESVCreationKit()
 	MSRTTI::Initialize();
 
 	//
+	// Headless automation mode (-ResavePlugin:<plugin.esp>)
+	//
+	Headless::Initialize();
+
+	//
 	// Miscellaneous
 	//
 	PatchThreading();
 
-	if (g_INI.GetBoolean("CreationKit", "SteamPatch", false))
+	if (g_INI.GetBoolean("CreationKit", "SteamPatch", false) || Headless::Enabled)
 		PatchSteam();
 
 	//
@@ -271,6 +277,19 @@ void Patch_TESVCreationKit()
 		*(uintptr_t *)&ObjectWindow::OldObjectWindowProc = Detours::X64::DetourFunctionClass(OFFSET(0x12C3ED0, 1530), &ObjectWindow::ObjectWindowProc);
 		*(uintptr_t *)&CellViewWindow::OldCellViewProc = Detours::X64::DetourFunctionClass(OFFSET(0x13D8F40, 1530), &CellViewWindow::CellViewProc);
 		*(uintptr_t *)&DataDialogWindow::OldDataDialogProc = Detours::X64::DetourFunctionClass(OFFSET(0x13E6270, 1530), &DataDialogWindow::DataDialogProc);
+		LogWindow::Log("[Headless] Installing LoadDialogOpen detour...");
+		*(uintptr_t *)&Headless::LoadDialogOpenTrampoline = Detours::X64::DetourFunctionClass(OFFSET(0x13A0910, 1530), &Headless::hk_LoadDialogOpen);
+		LogWindow::Log("[Headless] LoadDialogOpen detour installed (trampoline=%p).", reinterpret_cast<void *>(Headless::LoadDialogOpenTrampoline));
+		*(uintptr_t *)&Headless::LoadAllFilesTrampoline = Detours::X64::DetourFunctionClass(OFFSET(0x163A8F0, 1530), &Headless::hk_LoadAllFiles);
+		*(uintptr_t *)&Headless::LoadFileTrampoline = Detours::X64::DetourFunctionClass(OFFSET(0x163B920, 1530), &Headless::hk_LoadFile);
+		*(uintptr_t *)&Headless::LoadEntryTrampoline = Detours::X64::DetourFunctionClass(OFFSET(0x14245B0, 1530), &Headless::hk_LoadEntry);
+		*(uintptr_t *)&Headless::LoadAllUITrampoline = Detours::X64::DetourFunctionClass(OFFSET(0x140AB80, 1530), &Headless::hk_LoadAllUI);
+		*(uintptr_t *)&Headless::LoadActiveFileTrampoline = Detours::X64::DetourFunctionClass(OFFSET(0x140A670, 1530), &Headless::hk_LoadActiveFile);
+		*(uintptr_t *)&Headless::SavePluginGateTrampoline = Detours::X64::DetourFunctionClass(OFFSET(0x1436D60, 1530), &Headless::hk_SavePluginGate);
+		LogWindow::Log("[Headless] Loader detours: LoadAllFiles=%p LoadFile=%p LoadEntry=%p LoadAllUI=%p LoadActiveFile=%p SaveGate=%p",
+			reinterpret_cast<void *>(Headless::LoadAllFilesTrampoline), reinterpret_cast<void *>(Headless::LoadFileTrampoline),
+			reinterpret_cast<void *>(Headless::LoadEntryTrampoline), reinterpret_cast<void *>(Headless::LoadAllUITrampoline),
+			reinterpret_cast<void *>(Headless::LoadActiveFileTrampoline), reinterpret_cast<void *>(Headless::SavePluginGateTrampoline));
 
 		XUtil::DetourCall(OFFSET(0x20AD5C9, 1530), &hk_call_1420AD5C9);// Raise the papyrus script editor text limit to 500k characters from 64k
 		XUtil::DetourCall(OFFSET(0x1CF03C9, 1530), &hk_call_141CF03C9);// Update the UI options when fog is toggled

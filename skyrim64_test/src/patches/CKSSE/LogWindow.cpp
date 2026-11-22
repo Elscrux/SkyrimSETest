@@ -5,6 +5,7 @@
 #include "EditorUIDarkMode.h"
 #include "MainWindow.h"
 #include "LogWindow.h"
+#include "Headless.h"
 
 namespace LogWindow
 {
@@ -45,6 +46,11 @@ namespace LogWindow
 			AssertMsgVa(OutputFileHandle, "Unable to open the log file '%s' for writing. To disable, set the 'OutputFile' INI option to 'none'.", logPath.c_str());
 		}
 
+		// Re-log the headless banner now that the log file is open. Headless::Initialize
+		// runs before this, so its early messages only reached the window queue.
+		if (Headless::Enabled)
+			LogWindow::Log("[Headless] Mode enabled. Target plugin: \"%s\"", Headless::TargetPlugin);
+
 		std::thread asyncLogThread([]()
 		{
 			EditorUIDarkMode::InitializeThread();
@@ -75,7 +81,11 @@ namespace LogWindow
 
 			// Poll every 100ms for new lines
 			SetTimer(LogWindowHandle, UI_LOG_CMD_ADDTEXT, 100, nullptr);
-			UpdateWindow(LogWindowHandle);
+
+			// Headless: hide the log window when the main window is hidden too.
+			// File output and the message queue keep working either way.
+			if (!Headless::Enabled || g_INI.GetBoolean("Headless", "HideWindow", true))
+				ShowWindow(LogWindowHandle, SW_HIDE);
 
 			MSG msg;
 			while (GetMessageA(&msg, nullptr, 0, 0) > 0)
@@ -395,6 +405,14 @@ namespace LogWindow
 
 		if (len >= 2 && buffer[len - 1] != '\n')
 			strcat_s(buffer, "\n");
+
+		// CK logs "SAVE COMPLETE." when the plugin save has finished writing.
+		// Prefix match: our own "[Headless] ..." log lines never start with this, so
+		// this cannot recurse back into LogVa.
+		// NOTE: SaveCompleted means "save started" (header written), not finished -
+		// it must NOT gate this check.
+		if (Headless::Enabled && Headless::SaveTriggered && strncmp(buffer, "SAVE COMPLETE", 13) == 0)
+			Headless::OnSaveLogComplete();
 
 		if (OutputFileHandle)
 		{

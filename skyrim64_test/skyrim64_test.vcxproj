@@ -173,6 +173,7 @@
     <ClInclude Include="src\patches\CKSSE\EditorUIDarkMode.h" />
     <ClInclude Include="src\patches\CKSSE\EditorUIDialogs.h" />
     <ClInclude Include="src\patches\CKSSE\Experimental.h" />
+    <ClInclude Include="src\patches\CKSSE\Headless.h" />
     <ClInclude Include="src\patches\CKSSE\LogWindow.h" />
     <ClInclude Include="src\patches\CKSSE\MainWindow.h" />
     <ClInclude Include="src\patches\CKSSE\NavMesh.h" />
@@ -293,6 +294,7 @@
     <ClCompile Include="src\patches\CKSSE\DataDialogWindow.cpp" />
     <ClCompile Include="src\patches\CKSSE\EditorUIDarkMode.cpp" />
     <ClCompile Include="src\patches\CKSSE\EditorUIDialogs.cpp" />
+    <ClCompile Include="src\patches\CKSSE\Headless.cpp" />
     <ClCompile Include="src\patches\CKSSE\LogWindow.cpp" />
     <ClCompile Include="src\patches\CKSSE\MainWindow.cpp" />
     <ClCompile Include="src\patches\CKSSE\ObjectWindow.cpp" />

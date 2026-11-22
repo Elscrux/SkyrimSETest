@@ -13,7 +13,14 @@
 #define AutoFunc(Type, Name, Offset)	static auto Name = ((Type)((uintptr_t)GetModuleHandle(nullptr) + Offset))
 
 #define static_assert_offset(Structure, Member, Offset) struct __declspec(empty_bases) : CheckOffset<offsetof(Structure, Member), Offset> { }
-#define assert_vtable_index(Function, Index) AssertMsgVa(XUtil::VtableIndexer::GetIndexOf(Function) == Index, "Virtual table index does not match (%d != %d)", XUtil::VtableIndexer::GetIndexOf(Function), Index)
+#define assert_vtable_index(Function, Index) \
+	do \
+	{ \
+		const int actualIndex = XUtil::VtableIndexer::GetIndexOf(Function); \
+		if (actualIndex == (Index)) \
+			break; \
+		XUtil::XAssert(__FILE__, __LINE__, "Virtual table index does not match (%d != %d)", actualIndex, (Index)); \
+	} while (false)
 
 #define GAME_TLS(Type, Offset) *(Type *)(*(uintptr_t *)(__readgsqword(0x58u) + 8i64 * (*(uint32_t *)(g_ModuleBase + 0x34BBA78))) + (Offset))
 

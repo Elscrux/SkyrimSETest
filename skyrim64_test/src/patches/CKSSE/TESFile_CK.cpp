@@ -1,6 +1,7 @@
 #include "../../common.h"
 #include "TESFile_CK.h"
 #include "LogWindow.h"
+#include "Headless.h"
 
 int TESFile_CK::hk_LoadTESInfo()
 {
@@ -62,6 +63,10 @@ __int64 TESFile_CK::hk_WriteTESInfo()
 
 	if (resetEsmFlag)
 		m_RecordFlags &= ~FILE_RECORD_ESM;
+
+	// The active file's header write completing means the save finished
+	if (Headless::Enabled && (m_RecordFlags & FILE_RECORD_ACTIVE) == FILE_RECORD_ACTIVE)
+		Headless::OnSaveCompleted();
 
 	return form;
 }

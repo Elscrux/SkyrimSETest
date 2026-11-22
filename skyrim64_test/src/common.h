@@ -25,8 +25,15 @@ extern __itt_heap_function ITT_FreeCallback;
 // Tracy
 #if SKYRIM64_USE_TRACY
 #define TRACY_ENABLE
-#endif
 #include <tracy/Tracy.hpp>
+#else
+// Tracy no-op stubs (used when SKYRIM64_USE_TRACY is disabled)
+#define ZoneScoped
+#define ZoneScopedN(x)
+#define ZoneScopedNC(x, y)
+#define ZoneText(x, y)
+#define FrameMark
+#endif
 
 // TBBMalloc
 #include <tbb/scalable_allocator.h>

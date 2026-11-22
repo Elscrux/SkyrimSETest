@@ -17,6 +17,7 @@
 #include "TESWater.h"
 #include "LogWindow.h"
 #include "MainWindow.h"
+#include "Headless.h"
 
 #pragma comment(lib, "libdeflate.lib")
 
@@ -309,6 +310,20 @@ void UpdateLoadProgressBar()
 
 	((void(__fastcall *)())OFFSET(0x13A4640, 1530))();
 	lastPercent = newPercent;
+
+	// Load progress reached 100%
+	if (Headless::Enabled && !Headless::LoadCompleted && newPercent >= 100.0f)
+		Headless::OnLoadCompleted();
+
+	// Diagnostics: report progress milestones
+	if (Headless::Enabled && newPercent >= 25.0f && lastPercent < 25.0f)
+		LogWindow::Log("[Headless] Load progress: 25%%");
+	if (Headless::Enabled && newPercent >= 50.0f && lastPercent < 50.0f)
+		LogWindow::Log("[Headless] Load progress: 50%%");
+	if (Headless::Enabled && newPercent >= 75.0f && lastPercent < 75.0f)
+		LogWindow::Log("[Headless] Load progress: 75%%");
+	if (Headless::Enabled && newPercent >= 100.0f && lastPercent < 100.0f)
+		LogWindow::Log("[Headless] Load progress: 100%%");
 }
 
 void SortDialogueInfo(__int64 TESDataHandler, uint32_t FormType, int(*SortFunction)(const void *, const void *))
