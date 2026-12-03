@@ -737,6 +737,17 @@ void Patch_TESVCreationKit()
 	XUtil::PatchMemory(OFFSET(0x1232001, 1530), { 0x80, 0x12, 0x00, 0x00 });
 
 	//
+	// Fix for crash when loading a new cell after opening the "Actor Flags" or "Actor Behavior Flags" dialogs in the quest scene window.
+	// The BabyGrid window proc resolves the calling grid window to an entry in a global state table by its menu handle. When a
+	// grid window is destroyed, its entry is freed in WM_DESTROY, but the window still receives further messages (WM_NCDESTROY
+	// etc.) afterwards. The window proc prologue unconditionally caches the client rect size into the resolved entry for every
+	// message, so with no matching entry (index -1) it writes the client size over the BSTSingletonSDMBase pointer that happens
+	// to live right before the state table. The render window's cell load refresh then dereferences that corrupted pointer and
+	// crashes. Clamp the "no match" lookup result to the last (unused) table entry so those writes land in scratch space instead.
+	//
+	XUtil::PatchMemory(OFFSET(0x12367ED, 1530), { 0x13, 0x00, 0x00, 0x00 });// BabyGrid grid lookup "no match" index: -1 -> 19
+
+	//
 	// Fix for water not rendering correctly while using the orthographic (top-down) camera view. SSE camera scaling changes cause
 	// weird behavior with water shaders.
 	//
